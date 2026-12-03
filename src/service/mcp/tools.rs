@@ -429,7 +429,8 @@ impl RustopusMcp {
     /// Everything known about one product, for when a search result needs
     /// following up.
     #[tool(annotations(read_only_hint = true, open_world_hint = false), description = "Full master data for one Orink product by article number, barcode (EAN) or \
-        manufacturer part number, including current stock. `price` is what this partner pays.")]
+        manufacturer part number, including current stock and product image URLs (`image_urls`). \
+        `price` is what this partner pays.")]
     async fn get_product(
         &self,
         context: RequestContext<RoleServer>,

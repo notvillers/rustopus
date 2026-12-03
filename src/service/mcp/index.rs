@@ -34,6 +34,7 @@ use crate::{
     service::{
         get::{
             barcodes::{BarcodesData, BarcodesXML},
+            images::{ImagesData, ImagesXML},
             prices::{PricesData, PricesXML},
             products::{ProductsData, ProductsXML},
             stocks::{StocksData, StocksXML}
@@ -96,6 +97,13 @@ pub struct IndexedProduct {
     /// forcing every partner's catalog to rebuild from scratch.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub barcodes: Vec<String>,
+    /// Product image URLs, in the order Octopus lists them.
+    ///
+    /// URLs only — the images themselves never enter the snapshot or a tool
+    /// answer. `default` for the same reason as `barcodes`: pulled in full on
+    /// every refresh, so an older snapshot fills itself without a rebuild.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub image_urls: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -867,7 +875,10 @@ struct CatalogParts {
     /// the same reason prices are: an incremental pull cannot report a barcode
     /// that was *removed*, and the list is small enough that a full one costs
     /// little beside the product pull.
-    barcodes: HashMap<String, Vec<String>>
+    barcodes: HashMap<String, Vec<String>>,
+    /// Image URLs per article number. Full on every refresh, like barcodes: an
+    /// incremental pull cannot report an image that was removed.
+    images: HashMap<String, Vec<String>>
 }
 
 
@@ -897,14 +908,17 @@ async fn fetch_parts(
     // Prices and stock are independent of each other, so they overlap. Both go
     // through the existing SOAP_GATE, so this cannot exceed the configured
     // outbound concurrency.
-    let (prices_response, stocks_response, barcodes_response) = futures::join!(
+    let (prices_response, stocks_response, barcodes_response, images_response) = futures::join!(
         // Prices carry no date: `call_data`'s `from_date` is ignored by
         // `GetArlistaAuth`, so this is a full list on every refresh.
         RequestGet::Prices(call_data(authcode, pid, url, None)).into_data(),
         RequestGet::Stocks(call_data(authcode, pid, url, from_date)).into_data(),
         // `GetVonalkodokAuth` *does* take a date, but it is deliberately not
         // given one: see `CatalogParts::barcodes`.
-        RequestGet::Barcodes(call_data(authcode, pid, url, None)).into_data()
+        RequestGet::Barcodes(call_data(authcode, pid, url, None)).into_data(),
+        // Same as barcodes: `GetCikkKepekAuth` takes a date, but a full list is
+        // the only way to learn that an image was removed.
+        RequestGet::Images(call_data(authcode, pid, url, None)).into_data()
     );
 
     let prices: HashMap<String, Price> = match prices_response {
@@ -970,11 +984,35 @@ async fn fetch_parts(
         }
     };
 
+    let images: HashMap<String, Vec<String>> = match images_response {
+        ResponseGet::Images(ImagesData::Xml(ImagesXML::En(envelope)))
+            if envelope.body.response.result.answer.error.is_none() =>
+        {
+            envelope.body.response.result.answer.products.product
+                .into_iter()
+                .filter_map(|product| {
+                    let mut seen = std::collections::HashSet::new();
+                    let urls: Vec<String> = product.images.image
+                        .into_iter()
+                        .map(|image| image.url.trim().to_string())
+                        .filter(|url| !url.is_empty() && seen.insert(url.clone()))
+                        .collect();
+                    (!urls.is_empty()).then_some((product.no, urls))
+                })
+                .collect()
+        }
+        _ => {
+            elogger(format!("MCP snapshot: images unavailable for {} pid={}", mask_authcode(authcode), pid));
+            HashMap::new()
+        }
+    };
+
     Ok(CatalogParts {
         products: products.body.response.result.answer.products.product,
         prices,
         stocks,
-        barcodes
+        barcodes,
+        images
     })
 }
 
@@ -1058,7 +1096,8 @@ pub async fn build_snapshot(
             let price = parts.prices.get(&product.no);
             let stock = parts.stocks.get(&product.no).copied();
             let barcodes = parts.barcodes.get(&product.no).cloned().unwrap_or_default();
-            to_indexed(product, price, stock, barcodes)
+            let image_urls = parts.images.get(&product.no).cloned().unwrap_or_default();
+            to_indexed(product, price, stock, barcodes, image_urls)
         })
         .collect();
 
@@ -1115,6 +1154,13 @@ pub async fn refresh_snapshot(
         }
     }
 
+    // Images: full and authoritative, with the same empty-means-failed caveat.
+    if !parts.images.is_empty() {
+        for product in products.iter_mut() {
+            product.image_urls = parts.images.get(&product.no).cloned().unwrap_or_default();
+        }
+    }
+
     // Stock deltas: only the rows that moved.
     for (no, level) in &parts.stocks {
         if let Some(position) = positions.get(no)
@@ -1133,7 +1179,10 @@ pub async fn refresh_snapshot(
         let barcodes = parts.barcodes.get(&product.no).cloned()
             .or_else(|| existing.and_then(|position| products.get(position)).map(|p| p.barcodes.clone()))
             .unwrap_or_default();
-        let indexed = to_indexed(product, price, stock, barcodes);
+        let image_urls = parts.images.get(&product.no).cloned()
+            .or_else(|| existing.and_then(|position| products.get(position)).map(|p| p.image_urls.clone()))
+            .unwrap_or_default();
+        let indexed = to_indexed(product, price, stock, barcodes, image_urls);
 
         match existing {
             Some(position) => products[position] = indexed,
@@ -1174,7 +1223,8 @@ fn to_indexed(
     product: Product,
     price: Option<&Price>,
     stock: Option<f64>,
-    barcodes: Vec<String>
+    barcodes: Vec<String>,
+    image_urls: Vec<String>
 ) -> IndexedProduct {
     IndexedProduct {
         id: product.id,
@@ -1183,6 +1233,7 @@ fn to_indexed(
         brand: non_empty(product.brand),
         oem_code: non_empty(product.oem_code),
         barcodes,
+        image_urls,
         unit: non_empty(product.unit),
         base_unit: non_empty(product.base_unit),
         base_unit_qty: product.base_unit_qty,
@@ -1227,6 +1278,8 @@ fn measure_bytes(
         bytes += product.name.capacity() as u64;
         bytes += (product.barcodes.capacity() * size_of::<String>()) as u64;
         bytes += product.barcodes.iter().map(|ean| ean.capacity() as u64).sum::<u64>();
+        bytes += (product.image_urls.capacity() * size_of::<String>()) as u64;
+        bytes += product.image_urls.iter().map(|url| url.capacity() as u64).sum::<u64>();
         for field in [
             &product.brand, &product.oem_code, &product.unit, &product.base_unit,
             &product.category_code, &product.category_name, &product.main_category_code,
@@ -1287,6 +1340,7 @@ pub fn test_product(no: &str, name: &str, brand: &str, oem: &str) -> IndexedProd
         brand: non_empty(brand.into()),
         oem_code: non_empty(oem.into()),
         barcodes: Vec::new(),
+        image_urls: Vec::new(),
         unit: None,
         base_unit: None,
         base_unit_qty: None,
@@ -1321,6 +1375,7 @@ mod tests {
             brand: non_empty(brand.into()),
             oem_code: non_empty(oem.into()),
             barcodes: Vec::new(),
+            image_urls: Vec::new(),
             unit: None,
             base_unit: None,
             base_unit_qty: None,
@@ -1377,7 +1432,7 @@ mod tests {
         // Octopus's `ar` (1882) is the wrong figure to publish — it is the retail
         // price for some partners and the net one for others. Only `akcios_ar`
         // means the same thing for everyone, so that is the one `price` carries.
-        let indexed = to_indexed(product, Some(&source), None, Vec::new());
+        let indexed = to_indexed(product, Some(&source), None, Vec::new(), Vec::new());
         assert_eq!(indexed.price, Some(1495.0));
         assert_eq!(ProductSummary::from(&indexed).price, Some(1495.0));
     }
@@ -1420,7 +1475,7 @@ mod tests {
 
         // Falling back to `ar` here would quote 999 as if the partner had agreed
         // to it. Better to show no price than the wrong one.
-        assert_eq!(to_indexed(full, Some(&source), None, Vec::new()).price, None);
+        assert_eq!(to_indexed(full, Some(&source), None, Vec::new(), Vec::new()).price, None);
     }
 
     /// Straight through `assemble`, so the tests exercise the real folding and
@@ -1461,9 +1516,9 @@ mod tests {
     fn only_webmegjel_one_counts_as_available() {
         // `webmegjel` is a small enum, not a boolean: 2 and 3 are distinct ways
         // of being withheld, and neither may read as "on offer".
-        assert!(to_indexed(out_product("A-1", 1), None, None, Vec::new()).available);
-        assert!(!to_indexed(out_product("A-2", 2), None, None, Vec::new()).available);
-        assert!(!to_indexed(out_product("A-3", 3), None, None, Vec::new()).available);
+        assert!(to_indexed(out_product("A-1", 1), None, None, Vec::new(), Vec::new()).available);
+        assert!(!to_indexed(out_product("A-2", 2), None, None, Vec::new(), Vec::new()).available);
+        assert!(!to_indexed(out_product("A-3", 3), None, None, Vec::new(), Vec::new()).available);
     }
 
     #[test]

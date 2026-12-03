@@ -39,7 +39,7 @@ use crate::service::{
 /// Column order for both formats. Fixed rather than derived from the struct so
 /// the spreadsheet stays stable for people building their own sheets on top of
 /// it, and so the header row can be human-readable.
-const COLUMNS: [(&str, &str); 17] = [
+const COLUMNS: [(&str, &str); 18] = [
     ("no", "Article number"),
     ("name", "Name"),
     ("brand", "Brand"),
@@ -56,7 +56,8 @@ const COLUMNS: [(&str, &str); 17] = [
     ("currency", "Currency"),
     ("stock", "Stock"),
     ("weight", "Weight (kg)"),
-    ("origin_country", "Country of origin")
+    ("origin_country", "Country of origin"),
+    ("image_url", "Image URL")
 ];
 
 
@@ -180,6 +181,9 @@ fn field_text(product: &IndexedProduct, key: &str) -> String {
         "base_unit" => product.base_unit.clone().unwrap_or_default(),
         "currency" => product.currency.clone().unwrap_or_default(),
         "origin_country" => product.origin_country.clone().unwrap_or_default(),
+        // The first image only, for the same one-value-per-row reason as
+        // `barcode`; `get_product` lists them all.
+        "image_url" => product.image_urls.first().cloned().unwrap_or_default(),
         "base_unit_qty" => product.base_unit_qty.map(|v| v.to_string()).unwrap_or_default(),
         "price" => product.price.map(|v| v.to_string()).unwrap_or_default(),
         "stock" => product.stock.map(|v| v.to_string()).unwrap_or_default(),
