@@ -52,3 +52,14 @@ flate2 = "1"
 # of seconds — slow enough to look like a hang rather than a slow build.
 [profile.dev.package."*"]
 opt-level = 3
+# Full debug info for ~150 dependencies is most of `target/debug` (gigabytes) and
+# nobody steps through actix or serde in a debugger.
+debug = false
+
+# Our own crate keeps file:line in backtraces — what the panic hook and the error
+# log need — without full variable-level debug info.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+strip = true
