@@ -19,6 +19,10 @@ impl From<(&str, &str)> for BuildableCFile {
 
 
 fn build_c_file(buildabe_c_file: BuildableCFile) {
+    // cc prints its own `rerun-if-env-changed` lines, and once a build script
+    // prints any `rerun-if-*` line Cargo stops rerunning it on file changes:
+    // without this an edited .c file is never recompiled.
+    println!("cargo:rerun-if-changed={}", buildabe_c_file.path.display());
     cc::Build::new()
         .file(buildabe_c_file.path)
         .compile(&buildabe_c_file.name);
@@ -26,6 +30,7 @@ fn build_c_file(buildabe_c_file: BuildableCFile) {
 
 
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
     build_c_file(("append.c", "append").into());
     build_c_file(("date_prefix.c", "date_prefix").into());
 }

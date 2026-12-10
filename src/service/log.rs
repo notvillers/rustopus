@@ -1,5 +1,5 @@
 use std::{
-    ffi::{CString, CStr},
+    ffi::CString,
     path::{Path, PathBuf},
     os::raw::c_char
 };
@@ -27,24 +27,33 @@ fn path_to_cstring(path: &Path) -> Result<CString, std::ffi::NulError> {
 
 unsafe extern "C" {
     fn append_to_file_c(filename: *const c_char, string_to_append: *const c_char) -> i32;
-    fn get_datetime_str_c() -> *const c_char;
-    fn get_date_str_c() -> *const c_char;
+    fn get_datetime_str_c(buffer: *mut c_char, size: usize) -> usize;
+    fn get_date_str_c(buffer: *mut c_char, size: usize) -> usize;
+}
+
+
+/// Calls one of the C date formatters with a buffer of this call's own: the
+/// server logs from several worker threads at once, so the text must not live
+/// in a buffer they share. The C side returns how many bytes it wrote.
+fn c_time_str(format: unsafe extern "C" fn(*mut c_char, usize) -> usize) -> String {
+    let mut buffer = [0u8; 32];
+    let written = unsafe { format(buffer.as_mut_ptr().cast(), buffer.len()) };
+    match buffer.get(..written).map(std::str::from_utf8) {
+        Some(Ok(text)) if !text.is_empty() => text.to_string(),
+        _ => "unknown".to_string()
+    }
 }
 
 
 /// This function gets datetime string from C function
 fn get_datetime_str() -> String {
-    unsafe {
-        CStr::from_ptr(get_datetime_str_c()).to_str().unwrap_or("unknown").to_string()
-    }
+    c_time_str(get_datetime_str_c)
 }
 
 
 /// This function gets date string from C function
 fn get_date_str() -> String {
-    unsafe {
-        CStr::from_ptr(get_date_str_c()).to_str().unwrap_or("unknown").to_string()
-    }
+    c_time_str(get_date_str_c)
 }
 
 
@@ -183,4 +192,29 @@ pub fn log_with_ip_uuid<S: AsRef<str>>(ip_address: &str, uuid: &str, message: S)
 /// This function logs with ip address and uuid as an error
 pub fn elog_with_ip_uuid<S: AsRef<str>>(ip_address: &str, uuid: &str, message: S) {
     log_with_ip_uuid_handle(ip_address, uuid, message, Some(LogType::Error));
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::{get_date_str, get_datetime_str};
+
+    /// The C formatters are called from many worker threads at once; each call
+    /// must still come back whole and well-formed.
+    #[test]
+    fn c_timestamps_stay_whole_across_threads() {
+        let shape = |text: &str, pattern: &str| {
+            text.len() == pattern.len()
+                && text.chars().zip(pattern.chars()).all(|(c, p)| if p == 'd' { c.is_ascii_digit() } else { c == p })
+        };
+        let threads: Vec<_> = (0..16)
+            .map(|_| std::thread::spawn(|| (0..2000).map(|_| (get_datetime_str(), get_date_str())).collect::<Vec<_>>()))
+            .collect();
+        for thread in threads {
+            for (datetime, date) in thread.join().expect("thread") {
+                assert!(shape(&datetime, "dddd.dd.dd dd:dd:dd"), "datetime {datetime:?}");
+                assert!(shape(&date, "dddd.dd.dd"), "date {date:?}");
+            }
+        }
+    }
 }
