@@ -1908,11 +1908,6 @@ html {
     color: #fff;
 }
 
-.site-footer-tag {
-    font-size: 12px;
-    opacity: .75;
-}
-
 .site-footer-links {
     display: flex;
     flex-wrap: wrap;
