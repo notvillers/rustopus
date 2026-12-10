@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=25" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=29" />
     <link rel="icon" type="image/x-icon" href="/docs/assets/octo.ico?v=2"/>
     <link rel="apple-touch-icon" href="/docs/assets/apple-touch-icon.png"/>
   </head>
@@ -57,6 +57,10 @@
             <a class="cta" href="/docs/swagger.html">EXPLORE THE API &rarr;</a>
             <a class="cta cta--ghost" href="/docs/openapi.yaml">OPENAPI.YAML</a>
           </div>
+          <!-- the MCP endpoint as a sticker under the buttons, linked
+               down to its own band. No "new" label: it would need someone
+               to remember when to take it off. -->
+          <a class="dive-badge" href="#mcp"><span class="dive-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M12 7.5v6M9 10.5h6"/></svg></span> ALSO SPEAKS MCP, FOR AI ASSISTANTS <span aria-hidden="true">&darr;</span></a>
         </div>
 
         <div class="dive-glow" aria-hidden="true"></div>
@@ -162,6 +166,10 @@
             </span>
           </div>
 
+          <!-- the three views share one grid cell: the panel keeps the
+               height of the tallest, so switching format fades the content
+               over instead of resizing the panel -->
+          <div class="demo-views">
 <pre class="demo-code demo-view demo-view--xml"><span class="t">&lt;answer&gt;</span>
   <span class="t">&lt;version&gt;</span>1.0<span class="t">&lt;/version&gt;</span>
   <span class="t">&lt;products&gt;&lt;product&gt;</span>
@@ -190,6 +198,7 @@
               </tbody>
             </table>
           </div>
+          </div><!-- .demo-views -->
 
           <p class="demo-param">
             <code class="demo-param--xml">no data_type &rarr; XML (default)</code>
@@ -207,7 +216,7 @@
          illustration (made-up product and amounts); the tool names are the
          real ones from service/mcp/tools.rs. Connectors are issued by hand,
          so step 1 points to the operator and names no admin surface. -->
-    <section class="mcp" aria-labelledby="mcp-title">
+    <section class="mcp" id="mcp" aria-labelledby="mcp-title">
       <div class="mcp-panel">
         <div class="mcp-copy">
           <p class="terminal-label">MODEL CONTEXT PROTOCOL <span class="beta-tag">BETA</span></p>
@@ -372,6 +381,6 @@
     </footer>
 
     <script src="/docs/landing-config.js" charset="UTF-8"> </script>
-    <script src="/docs/landing.js?v=6" charset="UTF-8"> </script>
+    <script src="/docs/landing.js?v=7" charset="UTF-8"> </script>
   </body>
 </html>

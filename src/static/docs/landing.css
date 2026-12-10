@@ -147,6 +147,16 @@ body.landing {
     white-space: nowrap;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
 /* ------------------------------ demo ------------------------------ */
 
 /* "What goes in, what comes out": the Octopus record and the Rustopus
@@ -288,21 +298,60 @@ body.landing {
     outline-offset: 2px;
 }
 
-.demo-view,
-.demo-param code {
-    display: none;
+/* the views are stacked in one cell, so the panel is always as tall as
+   the tallest and never jumps; switching fades one out and the next in */
+.demo-views {
+    flex: 1;
+    display: grid;
+    min-width: 0;
 }
 
-#demo-xml:checked ~ .demo-view--xml,
-#demo-csv:checked ~ .demo-view--csv,
-#demo-xlsx:checked ~ .demo-view--xlsx {
-    display: block;
+.demo-view {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+
+#demo-xml:checked ~ .demo-views .demo-view--xml,
+#demo-csv:checked ~ .demo-views .demo-view--csv,
+#demo-xlsx:checked ~ .demo-views .demo-view--xlsx {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity .35s ease .1s, transform .35s cubic-bezier(.2, .7, .2, 1) .1s;
+}
+
+.demo-param code {
+    display: none;
 }
 
 #demo-xml:checked ~ .demo-param .demo-param--xml,
 #demo-csv:checked ~ .demo-param .demo-param--csv,
 #demo-xlsx:checked ~ .demo-param .demo-param--xlsx {
     display: inline;
+    animation: demo-param-in .35s ease .1s both;
+}
+
+@keyframes demo-param-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo-view,
+    #demo-xml:checked ~ .demo-views .demo-view--xml,
+    #demo-csv:checked ~ .demo-views .demo-view--csv,
+    #demo-xlsx:checked ~ .demo-views .demo-view--xlsx {
+        transform: none;
+        transition: none;
+    }
+
+    .demo-param code {
+        animation: none !important;
+    }
 }
 
 /* the query parameter that picks the format, pinned to the panel's foot */
@@ -374,6 +423,31 @@ body.landing {
     .demo-arrow {
         height: 40px;
         transform: rotate(90deg);
+    }
+
+    /* stacked, the panels no longer share a row, so the answer panel sizes
+       to the format on show: the inactive views leave the flow (the one
+       fading out stays on top while it goes) and landing.js animates the
+       change of height */
+    .demo-views {
+        /* flex: 1 sizes it by its content and would ignore the height
+           landing.js sets while animating */
+        flex: none;
+        display: block;
+        position: relative;
+        overflow: hidden;
+        transition: height .35s cubic-bezier(.2, .7, .2, 1);
+    }
+    .demo-view {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+    }
+    #demo-xml:checked ~ .demo-views .demo-view--xml,
+    #demo-csv:checked ~ .demo-views .demo-view--csv,
+    #demo-xlsx:checked ~ .demo-views .demo-view--xlsx {
+        position: relative;
     }
 }
 
@@ -1305,6 +1379,69 @@ body.landing {
     max-width: 560px;
     font-size: 15px;
     line-height: 1.65;
+}
+
+/* the newest capability as a sticker: tilted, in the highlight yellow,
+   straightening up under the pointer */
+.dive-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    /* pulled up into the 40px the buttons above leave under them */
+    margin: -14px 0 40px;
+    padding: 5px 16px 5px 5px;
+    border-radius: 999px;
+    background: #ffe9a8;
+    color: var(--ko-blue);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 20, 120, .35);
+    transform: rotate(-2.5deg);
+    transition: transform .25s cubic-bezier(.2, .7, .2, 1), background-color .2s ease;
+}
+
+.dive-badge:hover,
+.dive-badge:focus-visible {
+    background: #fff;
+    transform: rotate(0) scale(1.04);
+}
+
+.dive-badge-icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ko-blue);
+}
+
+.dive-badge-icon svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: #ffe9a8;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 560px) {
+    .dive-badge {
+        margin: 6px 0 24px;
+        gap: 8px;
+        font-size: 9.5px;
+        letter-spacing: .08em;
+        padding-right: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dive-badge {
+        transition: none;
+    }
 }
 
 .dive-ctas {

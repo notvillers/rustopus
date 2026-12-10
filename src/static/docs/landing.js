@@ -179,3 +179,48 @@
         }, { threshold: 0.25 }).observe(chat);
     }
 })();
+
+/* Stacked on a narrow screen, the demo's answer panel takes the height of
+   the format on show (see the 860px rule in landing.css). The change of
+   height is animated here: pinned at the outgoing view's height, then
+   moved to the new one's, and released once the transition ends. Wide,
+   the panels share a row of fixed height and there is nothing to do. */
+(function () {
+    var views = document.querySelector(".demo-views");
+    if (!views || !window.matchMedia) return;
+    var stacked = window.matchMedia("(max-width: 860px)");
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    var viewFor = function (radio) {
+        return views.querySelector(".demo-view--" + radio.id.replace("demo-", ""));
+    };
+    var radios = Array.prototype.slice.call(document.querySelectorAll(".demo-radio"));
+    var previous = radios.filter(function (r) { return r.checked; })[0];
+
+    // released on transitionend, and by a timer as well: a page in a
+    // background tab runs no transitions, and a height left pinned would
+    // clip the view when the window is later resized
+    var release = function () { views.style.height = ""; };
+    var timer = null;
+    views.addEventListener("transitionend", function (event) {
+        if (event.target === views && event.propertyName === "height") release();
+    });
+
+    radios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            var from = previous ? viewFor(previous) : null;
+            previous = radio;
+            if (!from || !stacked.matches || still.matches) return;
+            // mid-transition, start from where the panel is, not from
+            // where the last view would have taken it
+            var start = views.style.height ? views.getBoundingClientRect().height : from.offsetHeight;
+            var end = viewFor(radio).offsetHeight;
+            if (start === end) return;
+            views.style.height = start + "px";
+            void views.offsetHeight; // commit the start height before moving
+            views.style.height = end + "px";
+            clearTimeout(timer);
+            timer = setTimeout(release, 450);
+        });
+    });
+})();
