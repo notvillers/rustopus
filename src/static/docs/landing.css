@@ -147,6 +147,261 @@ body.landing {
     white-space: nowrap;
 }
 
+/* ------------------------------ demo ------------------------------ */
+
+/* "What goes in, what comes out": the Octopus record and the Rustopus
+   answer side by side. The panels reuse the terminal's cream card so the
+   command above and its result read as one family. */
+.demo {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 72px 20px 0;
+    text-align: center;
+}
+
+.demo-title {
+    margin: 0 0 32px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    align-items: stretch;
+    text-align: left;
+}
+
+.demo-panel {
+    position: relative;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    color: #1b2340;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0, 20, 120, .35);
+}
+
+.demo-arrow {
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    color: var(--cream);
+    opacity: .85;
+}
+
+.demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid rgba(0, 56, 232, .14);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .24em;
+    color: var(--ko-blue);
+}
+
+.demo-bar-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0;
+    font-weight: 400;
+    opacity: .6;
+}
+
+.demo-code {
+    margin: 0;
+    padding: 18px 20px 20px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-x: auto;
+    flex: 1;
+}
+
+.demo-code .t { color: var(--ko-blue); }
+.demo-code .a { color: #5a6aa8; }
+.demo-code .s { color: #8a5a00; }
+
+/* the values Rustopus rewrites, in the code and in the note below */
+.demo mark {
+    background: #ffe9a8;
+    color: #1b2340;
+    border-radius: 2px;
+    /* a shadow, not padding: the highlight must not push the closing tag away */
+    padding: 1px 0;
+    box-shadow: 0 0 0 2px #ffe9a8;
+}
+
+/* ---- format tabs: three radios, hidden but still focusable ---- */
+
+.demo-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.demo-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 4px;
+    background: rgba(0, 56, 232, .08);
+}
+
+.demo-tabs label {
+    cursor: pointer;
+    padding: 5px 10px 4px;
+    border-radius: 3px;
+    letter-spacing: .18em;
+    color: var(--ko-blue);
+    opacity: .7;
+}
+
+.demo-tabs label:hover {
+    opacity: 1;
+}
+
+#demo-xml:checked ~ .demo-bar label[for="demo-xml"],
+#demo-csv:checked ~ .demo-bar label[for="demo-csv"],
+#demo-xlsx:checked ~ .demo-bar label[for="demo-xlsx"] {
+    background: var(--ko-blue);
+    color: #fff;
+    opacity: 1;
+}
+
+#demo-xml:focus-visible ~ .demo-bar label[for="demo-xml"],
+#demo-csv:focus-visible ~ .demo-bar label[for="demo-csv"],
+#demo-xlsx:focus-visible ~ .demo-bar label[for="demo-xlsx"] {
+    outline: 2px solid var(--ko-blue);
+    outline-offset: 2px;
+}
+
+.demo-view,
+.demo-param code {
+    display: none;
+}
+
+#demo-xml:checked ~ .demo-view--xml,
+#demo-csv:checked ~ .demo-view--csv,
+#demo-xlsx:checked ~ .demo-view--xlsx {
+    display: block;
+}
+
+#demo-xml:checked ~ .demo-param .demo-param--xml,
+#demo-csv:checked ~ .demo-param .demo-param--csv,
+#demo-xlsx:checked ~ .demo-param .demo-param--xlsx {
+    display: inline;
+}
+
+/* the query parameter that picks the format, pinned to the panel's foot */
+.demo-param {
+    margin: 0;
+    padding: 10px 16px;
+    border-top: 1px solid rgba(0, 56, 232, .14);
+    font-size: 11px;
+    color: var(--ko-blue);
+}
+
+.demo-param code {
+    font-family: var(--mono);
+}
+
+/* CSV is one long line by nature; let it wrap so the record stays visible,
+   but only at the <wbr> after each delimiter, never inside a value */
+.demo-view--csv {
+    white-space: pre-wrap;
+}
+
+/* ---- XLSX: a two-row sheet with column letters and row numbers ---- */
+
+.demo-view--xlsx {
+    flex: 1;
+    padding: 18px 20px 20px;
+    overflow-x: auto;
+}
+
+.demo-sheet {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.demo-sheet th,
+.demo-sheet td {
+    border: 1px solid #d9dcea;
+    padding: 6px 10px;
+    text-align: left;
+}
+
+.demo-sheet th {
+    background: #eef0f8;
+    color: #6b7394;
+    font-weight: 400;
+    text-align: center;
+    font-size: 11px;
+}
+
+.demo-sheet tbody tr:first-child td {
+    font-weight: 700;
+    color: var(--ko-blue);
+}
+
+.demo-note {
+    max-width: 640px;
+    margin: 22px auto 0;
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: .12em;
+}
+
+.demo-note mark {
+    letter-spacing: .08em;
+}
+
+/* stacked: the arrow turns to point down between the two panels */
+@media (max-width: 860px) {
+    .demo-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-arrow {
+        height: 40px;
+        transform: rotate(90deg);
+    }
+}
+
+@media (max-width: 560px) {
+    .demo {
+        padding: 52px 11px 0;
+    }
+    .demo-code {
+        padding: 14px 14px 16px;
+        font-size: 11.5px;
+    }
+    .demo-bar {
+        padding: 0 12px;
+        letter-spacing: .18em;
+    }
+    .demo-bar-meta {
+        display: none;
+    }
+    .demo-view--xlsx {
+        padding: 14px;
+    }
+}
+
 /* ---------------------------- features ---------------------------- */
 
 .features {

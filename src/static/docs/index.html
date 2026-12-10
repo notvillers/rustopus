@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=14" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=15" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -95,6 +95,91 @@
         <code id="terminal-cmd">curl "https://&lt;domain&gt;/get-bulk?url=&lt;wsdl&gt;&amp;authcode=&lt;code&gt;&amp;pid=&lt;partner_id&gt;"</code>
       </div>
     </div>
+
+    <!-- the translation itself, shown rather than described: one product as
+         Octopus sends it, and as Rustopus answers in each format. The format
+         switch is three radio inputs styled as tabs, so it needs no script
+         (the CSP is script-src 'self'). The record is an illustrative excerpt
+         of GetCikkekAuth; tag names come from forms/in/xml/products.rs and
+         forms/out/xml/products.rs. <mark> flags the values that change. -->
+    <section class="demo" aria-labelledby="demo-title">
+      <p class="terminal-label">SAME DATA, TWO LANGUAGES</p>
+      <h2 class="demo-title" id="demo-title">WHAT GOES IN,<br>WHAT COMES OUT</h2>
+
+      <div class="demo-grid">
+        <figure class="demo-panel">
+          <figcaption class="demo-bar">
+            <span class="demo-bar-name">OCTOPUS 8 &middot; HUNGARIAN</span>
+            <code class="demo-bar-meta">GetCikkekAuth</code>
+          </figcaption>
+<pre class="demo-code"><span class="t">&lt;Valasz</span> <span class="a">verzio</span>=<span class="s">"1.0"</span><span class="t">&gt;</span>
+  <span class="t">&lt;cikk</span> <span class="a">cikkid</span>=<span class="s">"10482"</span><span class="t">&gt;</span>
+    <span class="t">&lt;cikkszam&gt;</span>OR-T2420<span class="t">&lt;/cikkszam&gt;</span>
+    <span class="t">&lt;cikknev&gt;</span>Toner, fekete<span class="t">&lt;/cikknev&gt;</span>
+    <span class="t">&lt;me&gt;</span>db<span class="t">&lt;/me&gt;</span>
+    <span class="t">&lt;cikkcsoportnev&gt;</span>Lézer toner<span class="t">&lt;/cikkcsoportnev&gt;</span>
+    <span class="t">&lt;webigendatum&gt;</span><mark>2026.03.01.</mark><span class="t">&lt;/webigendatum&gt;</span>
+    <span class="t">&lt;tomeg&gt;</span><mark>0,85</mark><span class="t">&lt;/tomeg&gt;</span>
+    <span class="t">&lt;szarmorszag&gt;</span>Magyarország<span class="t">&lt;/szarmorszag&gt;</span>
+  <span class="t">&lt;/cikk&gt;</span>
+<span class="t">&lt;/Valasz&gt;</span></pre>
+        </figure>
+
+        <div class="demo-arrow" aria-hidden="true">&rarr;</div>
+
+        <div class="demo-panel demo-panel--out">
+          <input class="demo-radio" type="radio" name="demo-format" id="demo-xml" checked>
+          <input class="demo-radio" type="radio" name="demo-format" id="demo-csv">
+          <input class="demo-radio" type="radio" name="demo-format" id="demo-xlsx">
+
+          <div class="demo-bar">
+            <span class="demo-bar-name">RUSTOPUS &middot; ENGLISH</span>
+            <span class="demo-tabs">
+              <label for="demo-xml">XML</label>
+              <label for="demo-csv">CSV</label>
+              <label for="demo-xlsx">XLSX</label>
+            </span>
+          </div>
+
+<pre class="demo-code demo-view demo-view--xml"><span class="t">&lt;answer&gt;</span>
+  <span class="t">&lt;version&gt;</span>1.0<span class="t">&lt;/version&gt;</span>
+  <span class="t">&lt;products&gt;&lt;product&gt;</span>
+    <span class="t">&lt;id&gt;</span>10482<span class="t">&lt;/id&gt;</span>
+    <span class="t">&lt;no&gt;</span>OR-T2420<span class="t">&lt;/no&gt;</span>
+    <span class="t">&lt;name&gt;</span>Toner, fekete<span class="t">&lt;/name&gt;</span>
+    <span class="t">&lt;unit&gt;</span>db<span class="t">&lt;/unit&gt;</span>
+    <span class="t">&lt;category_name&gt;</span>Lézer toner<span class="t">&lt;/category_name&gt;</span>
+    <span class="t">&lt;web_available_from&gt;</span><mark>2026-03-01</mark><span class="t">&lt;/web_available_from&gt;</span>
+    <span class="t">&lt;weight&gt;</span><mark>0.85</mark><span class="t">&lt;/weight&gt;</span>
+    <span class="t">&lt;origin_country&gt;</span>Magyarország<span class="t">&lt;/origin_country&gt;</span>
+  <span class="t">&lt;/product&gt;&lt;/products&gt;</span>
+<span class="t">&lt;/answer&gt;</span></pre>
+
+<pre class="demo-code demo-view demo-view--csv"><span class="t">id;<wbr>no;<wbr>name;<wbr>unit;<wbr>category_name;<wbr>web_available_from;<wbr>weight;<wbr>origin_country</span>
+10482;<wbr>OR-T2420;<wbr>Toner, fekete;<wbr>db;<wbr>Lézer toner;<wbr><mark>2026-03-01</mark>;<wbr><mark>0.85</mark>;<wbr>Magyarország</pre>
+
+          <div class="demo-view demo-view--xlsx">
+            <table class="demo-sheet">
+              <thead>
+                <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1</th><td>no</td><td>name</td><td>web_available_from</td><td>weight</td></tr>
+                <tr><th>2</th><td>OR-T2420</td><td>Toner, fekete</td><td><mark>2026-03-01</mark></td><td><mark>0.85</mark></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="demo-param">
+            <code class="demo-param--xml">no data_type &rarr; XML (default)</code>
+            <code class="demo-param--csv">&amp;data_type=csv</code>
+            <code class="demo-param--xlsx">&amp;data_type=xlsx</code>
+          </p>
+        </div>
+      </div>
+
+      <p class="demo-note">TAGS ARE TRANSLATED, VALUES ARE KEPT &mdash; EXCEPT <mark>DECIMAL COMMAS</mark> AND <mark>DOTTED DATES</mark>, WHICH BECOME NUMBERS AND ISO DATES.</p>
+    </section>
 
     <main class="features">
       <section class="feature feature--tentacles">
