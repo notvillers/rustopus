@@ -127,9 +127,11 @@
 /* The example conversation in the MCP band plays its four scenes in turn.
    The tabs work without this (they are radio inputs); all it adds is the
    autoplay. The active tab's underline fills over the scene's time and its
-   animationend moves on, so pausing the CSS animation (off screen) pauses
-   the rotation too, with no timer to keep in step. A tab the visitor picks
-   gets its full time and the rotation carries on from there. */
+   animationend moves on, so there is no timer to keep in step. Nothing
+   plays while the card is off screen; each time it comes into view the
+   conversation starts again from the first tab, so nobody scrolls down to
+   find it halfway through. A tab the visitor picks gets its full time and
+   the rotation carries on from there. */
 (function () {
     var chat = document.getElementById("chat");
     if (!chat) return;
@@ -168,15 +170,23 @@
     chat.addEventListener("animationend", advance);
     chat.classList.add("is-autoplay");
 
-    // hold the rotation while the card is off screen, so a visitor who
-    // scrolls down to it finds the first scene, not whichever came up last
+    // Off screen, the CSS removes every animation from the card. Coming
+    // back, the first tab is checked again and the class removed, which
+    // re-adds the animations and so replays the scene from its first turn.
+    // Without IntersectionObserver the card simply plays from page load.
     if ("IntersectionObserver" in window) {
         chat.classList.add("is-offscreen");
         new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
-                chat.classList.toggle("is-offscreen", !entry.isIntersecting);
+                var away = entry.intersectionRatio < 0.4;
+                if (away === chat.classList.contains("is-offscreen")) return;
+                if (!away) {
+                    setDuration(radios[0]);
+                    radios[0].checked = true;
+                }
+                chat.classList.toggle("is-offscreen", away);
             });
-        }, { threshold: 0.25 }).observe(chat);
+        }, { threshold: [0, 0.4] }).observe(chat);
     }
 })();
 

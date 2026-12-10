@@ -900,10 +900,12 @@ html {
     animation: chat-progress var(--chat-dur, 7s) linear both;
 }
 
-/* off screen the rotation holds, so a visitor scrolling down to the card
-   does not arrive halfway through a scene */
-.chat.is-offscreen .chat-tabs label::after {
-    animation-play-state: paused;
+/* off screen nothing plays: the underline and the turns wait, unanimated,
+   and landing.js rewinds to the first tab when the card comes into view,
+   so a visitor arriving at it watches the conversation from its start */
+.chat.is-offscreen .chat-tabs label::after,
+.chat.is-offscreen .chat-scene > * {
+    animation-name: none !important;
 }
 
 #chat-search:focus-visible ~ .chat-tabs label[for="chat-search"],
