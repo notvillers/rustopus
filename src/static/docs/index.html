@@ -136,7 +136,7 @@
 <pre class="demo-code"><span class="t">&lt;Valasz</span> <span class="a">verzio</span>=<span class="s">"1.0"</span><span class="t">&gt;</span>
   <span class="t">&lt;cikk</span> <span class="a">cikkid</span>=<span class="s">"10482"</span><span class="t">&gt;</span>
     <span class="t">&lt;cikkszam&gt;</span>OR-T2420<span class="t">&lt;/cikkszam&gt;</span>
-    <span class="t">&lt;cikknev&gt;</span>Toner, fekete<span class="t">&lt;/cikknev&gt;</span>
+    <span class="t">&lt;cikknev&gt;</span>Toner, black<span class="t">&lt;/cikknev&gt;</span>
     <span class="t">&lt;me&gt;</span>db<span class="t">&lt;/me&gt;</span>
     <span class="t">&lt;cikkcsoportnev&gt;</span>Lézer toner<span class="t">&lt;/cikkcsoportnev&gt;</span>
     <span class="t">&lt;webigendatum&gt;</span><mark>2026.03.01.</mark><span class="t">&lt;/webigendatum&gt;</span>
@@ -167,7 +167,7 @@
   <span class="t">&lt;products&gt;&lt;product&gt;</span>
     <span class="t">&lt;id&gt;</span>10482<span class="t">&lt;/id&gt;</span>
     <span class="t">&lt;no&gt;</span>OR-T2420<span class="t">&lt;/no&gt;</span>
-    <span class="t">&lt;name&gt;</span>Toner, fekete<span class="t">&lt;/name&gt;</span>
+    <span class="t">&lt;name&gt;</span>Toner, black<span class="t">&lt;/name&gt;</span>
     <span class="t">&lt;unit&gt;</span>db<span class="t">&lt;/unit&gt;</span>
     <span class="t">&lt;category_name&gt;</span>Lézer toner<span class="t">&lt;/category_name&gt;</span>
     <span class="t">&lt;web_available_from&gt;</span><mark>2026-03-01</mark><span class="t">&lt;/web_available_from&gt;</span>
@@ -177,7 +177,7 @@
 <span class="t">&lt;/answer&gt;</span></pre>
 
 <pre class="demo-code demo-view demo-view--csv"><span class="t">id;<wbr>no;<wbr>name;<wbr>unit;<wbr>category_name;<wbr>web_available_from;<wbr>weight;<wbr>origin_country</span>
-10482;<wbr>OR-T2420;<wbr>Toner, fekete;<wbr>db;<wbr>Lézer toner;<wbr><mark>2026-03-01</mark>;<wbr><mark>0.85</mark>;<wbr>Magyarország</pre>
+10482;<wbr>OR-T2420;<wbr>Toner, black;<wbr>db;<wbr>Lézer toner;<wbr><mark>2026-03-01</mark>;<wbr><mark>0.85</mark>;<wbr>Magyarország</pre>
 
           <div class="demo-view demo-view--xlsx">
             <table class="demo-sheet">
@@ -186,7 +186,7 @@
               </thead>
               <tbody>
                 <tr><th>1</th><td>no</td><td>name</td><td>web_available_from</td><td>weight</td></tr>
-                <tr><th>2</th><td>OR-T2420</td><td>Toner, fekete</td><td><mark>2026-03-01</mark></td><td><mark>0.85</mark></td></tr>
+                <tr><th>2</th><td>OR-T2420</td><td>Toner, black</td><td><mark>2026-03-01</mark></td><td><mark>0.85</mark></td></tr>
               </tbody>
             </table>
           </div>
@@ -272,9 +272,9 @@
                 <div class="chat-card chat-product">
                   <img src="/docs/assets/chat-toner.svg" width="84" height="84" alt="Product photo placeholder: a black toner cartridge">
                   <dl>
-                    <dt>OR-T2420</dt><dd>Toner, fekete</dd>
+                    <dt>OR-T2420</dt><dd>Toner, black</dd>
                     <dt>In stock</dt><dd><b>148</b> pcs</dd>
-                    <dt>Your price</dt><dd><b>4&nbsp;290&nbsp;Ft</b> net</dd>
+                    <dt>Your price</dt><dd><b>&euro;10.90</b> net</dd>
                   </dl>
                 </div>
               </div>
@@ -285,21 +285,21 @@
                  delivery charge Octopus adds on its own -->
             <div class="chat-scene chat-scene--order">
               <p class="chat-msg chat-msg--user">Order 10 of OR-T2420, delivered to us.</p>
-              <p class="chat-msg chat-msg--ai">That&rsquo;s <b>10 &times; OR-T2420</b> for <b>42&nbsp;900&nbsp;Ft</b> net, delivered to your default address. Shall I place the order?</p>
+              <p class="chat-msg chat-msg--ai">That&rsquo;s <b>10 &times; OR-T2420</b> for <b>&euro;109.00</b> net, delivered to your default address. Shall I place the order?</p>
               <p class="chat-msg chat-msg--user chat-msg--short">Yes, go ahead.</p>
               <p class="chat-tool chat-tool--write"><span>submit_order</span>(items: [{no: "OR-T2420", quantity: 10}], delivery_mode: 2)</p>
-              <p class="chat-msg chat-msg--ai"><span class="chat-ok">&#10003;</span> Order placed &mdash; all 10 recorded. Octopus added <b>1&nbsp;990&nbsp;Ft</b> delivery, so the total is <b>44&nbsp;890&nbsp;Ft</b> net.</p>
+              <p class="chat-msg chat-msg--ai"><span class="chat-ok">&#10003;</span> Order placed &mdash; all 10 recorded. Octopus added <b>&euro;4.90</b> delivery, so the total is <b>&euro;113.90</b> net.</p>
             </div>
 
             <div class="chat-scene chat-scene--invoices">
               <p class="chat-msg chat-msg--user">Which of my invoices are still unpaid?</p>
               <p class="chat-tool"><span>list_invoices</span>(unpaid_only: true)</p>
               <div class="chat-msg chat-msg--ai">
-                <p><b>3</b> invoices are open, <b>182&nbsp;400&nbsp;Ft</b> in total:</p>
+                <p><b>3</b> invoices are open, <b>&euro;465.30</b> in total:</p>
                 <ul class="chat-list">
-                  <li><span>Due 30&nbsp;Nov</span><b>96&nbsp;500&nbsp;Ft</b></li>
-                  <li><span>Due 12&nbsp;Dec</span><b>54&nbsp;300&nbsp;Ft</b></li>
-                  <li><span>Due 22&nbsp;Dec</span><b>31&nbsp;600&nbsp;Ft</b></li>
+                  <li><span>Due 30&nbsp;Nov</span><b>&euro;246.10</b></li>
+                  <li><span>Due 12&nbsp;Dec</span><b>&euro;138.50</b></li>
+                  <li><span>Due 22&nbsp;Dec</span><b>&euro;80.70</b></li>
                 </ul>
               </div>
             </div>
