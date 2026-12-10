@@ -1,6 +1,6 @@
 :root {
-    --ko-blue: #0038E8;
-    --ko-blue-deep: #002bb4;
+    --ko-blue: #1c4286;
+    --ko-blue-deep: #142f61;
     --cream: #F5F2E9;
     --card: #FDFCF8;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -195,7 +195,7 @@ html {
     color: #1b2340;
     border-radius: 6px;
     overflow: hidden;
-    box-shadow: 0 18px 50px rgba(0, 20, 120, .35);
+    box-shadow: 0 18px 50px rgba(8, 20, 45, .35);
 }
 
 .demo-arrow {
@@ -213,7 +213,7 @@ html {
     gap: 12px;
     min-height: 44px;
     padding: 0 16px;
-    border-bottom: 1px solid rgba(0, 56, 232, .14);
+    border-bottom: 1px solid rgba(28, 66, 134, .14);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .24em;
@@ -267,7 +267,7 @@ html {
     gap: 2px;
     padding: 3px;
     border-radius: 4px;
-    background: rgba(0, 56, 232, .08);
+    background: rgba(28, 66, 134, .08);
 }
 
 .demo-tabs label {
@@ -358,7 +358,7 @@ html {
 .demo-param {
     margin: 0;
     padding: 10px 16px;
-    border-top: 1px solid rgba(0, 56, 232, .14);
+    border-top: 1px solid rgba(28, 66, 134, .14);
     font-size: 11px;
     color: var(--ko-blue);
 }
@@ -704,7 +704,7 @@ html {
     align-items: center;
     padding: 60px 56px;
     border-radius: 14px;
-    background: linear-gradient(160deg, #1f55ff 0%, #1048f5 55%, #0a3fee 100%);
+    background: linear-gradient(160deg, #2b569e 0%, #234c92 55%, #1c4286 100%);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset;
 }
 
@@ -807,7 +807,7 @@ html {
     background: var(--claude-paper);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 20, 120, .4);
+    box-shadow: 0 24px 60px rgba(8, 20, 45, .4);
 }
 
 .chat .demo-bar {
@@ -1407,7 +1407,7 @@ html {
     isolation: isolate;
     overflow: hidden;
     border-radius: 14px;
-    background: linear-gradient(180deg, #1f55ff 0%, #1048f5 55%, #0a3fee 100%);
+    background: linear-gradient(180deg, #2b569e 0%, #234c92 55%, #1c4286 100%);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset;
 }
 
@@ -1510,7 +1510,7 @@ html {
     font-weight: 700;
     letter-spacing: .12em;
     text-decoration: none;
-    box-shadow: 0 8px 24px rgba(0, 20, 120, .35);
+    box-shadow: 0 8px 24px rgba(8, 20, 45, .35);
     transform: rotate(-2.5deg);
     transition: transform .25s cubic-bezier(.2, .7, .2, 1), background-color .2s ease;
 }
@@ -1620,8 +1620,8 @@ html {
     font-weight: 700;
     letter-spacing: .2em;
     color: var(--ko-blue);
-    background: rgba(0, 56, 232, .07);
-    border: 1px solid rgba(0, 56, 232, .25);
+    background: rgba(28, 66, 134, .07);
+    border: 1px solid rgba(28, 66, 134, .25);
     border-radius: 3px;
     cursor: pointer;
 }
@@ -1654,7 +1654,7 @@ html {
     border: 1px solid rgba(255, 255, 255, .4);
     border-radius: 8px;
     background: rgba(255, 255, 255, .1);
-    box-shadow: 0 10px 30px rgba(0, 20, 120, .25);
+    box-shadow: 0 10px 30px rgba(8, 20, 45, .25);
     --tilt: 0deg;
     transform: rotate(var(--tilt));
     animation: dive-bob 7s ease-in-out infinite;
@@ -1688,7 +1688,7 @@ html {
 .dive-ticker {
     position: relative;
     border-top: 1px solid rgba(255, 255, 255, .3);
-    background: rgba(0, 40, 190, .35);
+    background: rgba(14, 33, 70, .35);
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
@@ -1945,7 +1945,7 @@ html {
     padding: 7px 14px 7px 12px;
     border: 1px solid rgba(255, 255, 255, .3);
     border-radius: 999px;
-    background: rgba(0, 30, 150, .25);
+    background: rgba(14, 33, 70, .25);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .22em;
