@@ -683,7 +683,7 @@ body.landing {
 }
 
 .mcp-steps {
-    margin: 34px 0 30px;
+    margin: 34px 0 0;
     padding: 0;
     list-style: none;
     display: grid;
@@ -712,23 +712,6 @@ body.landing {
     font-weight: 700;
     letter-spacing: .2em;
     color: #fff;
-}
-
-.mcp-tools {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.mcp-tools li {
-    font-size: 11px;
-    padding: 5px 11px;
-    border: 1px solid rgba(255, 255, 255, .35);
-    border-radius: 999px;
-    color: var(--cream);
 }
 
 /* ---- the example conversation ---- */
@@ -774,11 +757,161 @@ body.landing {
     background: var(--claude-clay);
 }
 
-.chat-body {
+/* ---- scene tabs: four radios, hidden but still focusable ---- */
+
+.chat-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.chat-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--claude-line);
+}
+
+.chat-tabs label {
+    position: relative;
+    cursor: pointer;
+    padding: 13px 10px 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    color: var(--claude-muted);
+    transition: color .2s ease;
+}
+
+.chat-tabs label:hover {
+    color: var(--claude-ink);
+}
+
+/* the active tab's underline; under autoplay it fills up over the scene's
+   time instead, and its animationend is what moves the scene on */
+.chat-tabs label::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--claude-clay);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
+}
+
+#chat-search:checked ~ .chat-tabs label[for="chat-search"],
+#chat-order:checked ~ .chat-tabs label[for="chat-order"],
+#chat-invoices:checked ~ .chat-tabs label[for="chat-invoices"],
+#chat-export:checked ~ .chat-tabs label[for="chat-export"] {
+    color: var(--claude-ink);
+}
+
+#chat-search:checked ~ .chat-tabs label[for="chat-search"]::after,
+#chat-order:checked ~ .chat-tabs label[for="chat-order"]::after,
+#chat-invoices:checked ~ .chat-tabs label[for="chat-invoices"]::after,
+#chat-export:checked ~ .chat-tabs label[for="chat-export"]::after {
+    transform: scaleX(1);
+}
+
+.chat.is-autoplay #chat-search:checked ~ .chat-tabs label[for="chat-search"]::after,
+.chat.is-autoplay #chat-order:checked ~ .chat-tabs label[for="chat-order"]::after,
+.chat.is-autoplay #chat-invoices:checked ~ .chat-tabs label[for="chat-invoices"]::after,
+.chat.is-autoplay #chat-export:checked ~ .chat-tabs label[for="chat-export"]::after {
+    animation: chat-progress var(--chat-dur, 7s) linear both;
+}
+
+/* off screen the rotation holds, so a visitor scrolling down to the card
+   does not arrive halfway through a scene */
+.chat.is-offscreen .chat-tabs label::after {
+    animation-play-state: paused;
+}
+
+#chat-search:focus-visible ~ .chat-tabs label[for="chat-search"],
+#chat-order:focus-visible ~ .chat-tabs label[for="chat-order"],
+#chat-invoices:focus-visible ~ .chat-tabs label[for="chat-invoices"],
+#chat-export:focus-visible ~ .chat-tabs label[for="chat-export"] {
+    outline: 2px solid var(--claude-clay);
+    outline-offset: -4px;
+    border-radius: 6px;
+}
+
+@keyframes chat-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* ---- the scenes: stacked in one cell, the active one plays in ---- */
+
+.chat-scenes {
+    display: grid;
+    padding: 22px 20px 24px;
+}
+
+.chat-scene {
+    grid-area: 1 / 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 22px 20px 24px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .25s ease, visibility 0s linear .25s;
+}
+
+#chat-search:checked ~ .chat-scenes .chat-scene--search,
+#chat-order:checked ~ .chat-scenes .chat-scene--order,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices,
+#chat-export:checked ~ .chat-scenes .chat-scene--export {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity .25s ease;
+}
+
+/* each turn of the active scene rises in after the one before it. The
+   animation is only set while the scene is active, so coming back to a
+   tab replays it from the start. */
+#chat-search:checked ~ .chat-scenes .chat-scene--search > *,
+#chat-order:checked ~ .chat-scenes .chat-scene--order > *,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices > *,
+#chat-export:checked ~ .chat-scenes .chat-scene--export > * {
+    animation-name: chat-in;
+    animation-duration: .5s;
+    animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    animation-fill-mode: both;
+}
+
+.chat-scene > :nth-child(1) { animation-delay: .15s; }
+.chat-scene > :nth-child(2) { animation-delay: .75s; }
+.chat-scene > :nth-child(3) { animation-delay: 1.35s; }
+.chat-scene > :nth-child(4) { animation-delay: 1.95s; }
+.chat-scene > :nth-child(5) { animation-delay: 2.55s; }
+
+@keyframes chat-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-scene,
+    .chat-tabs label::after {
+        transition: none;
+    }
+
+    .chat-scene > * {
+        animation: none !important;
+    }
 }
 
 .chat-msg {
@@ -839,17 +972,123 @@ body.landing {
     font-weight: 700;
 }
 
-/* submit_order is the one tool that changes anything: a tinted row here
-   and an amber chip in the tool list set it apart from the read-only ones */
+/* submit_order is the one tool that changes anything: a tinted row sets it
+   apart from the read-only ones */
 .chat-tool--write {
     border-color: #f0cdbd;
     background: #fbefe9;
 }
 
-.mcp-tools .mcp-tools-write {
-    border-color: #ffe9a8;
-    background: rgba(255, 233, 168, .14);
-    color: #ffe9a8;
+.chat-msg--ai p {
+    margin: 0;
+}
+
+.chat-card,
+.chat-list,
+.chat-attachment {
+    border: 1px solid var(--claude-line);
+    border-radius: 10px;
+    background: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+}
+
+.chat-card {
+    margin: 10px 0 0;
+    padding: 12px 14px;
+}
+
+.chat-card dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 18px;
+    margin: 0;
+}
+
+/* the product card leads with the picture, as a client shows an image URL
+   that a tool answered with */
+.chat-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px 10px 10px;
+}
+
+.chat-product img {
+    flex: none;
+    width: 84px;
+    height: 84px;
+    border-radius: 8px;
+}
+
+.chat-card dt {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--claude-muted);
+    align-self: center;
+}
+
+.chat-card dt:first-child {
+    color: var(--claude-clay);
+    font-weight: 700;
+}
+
+.chat-card dd {
+    margin: 0;
+}
+
+.chat-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+.chat-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 14px;
+}
+
+.chat-list li + li {
+    border-top: 1px solid var(--claude-line);
+}
+
+.chat-list span {
+    color: var(--claude-muted);
+}
+
+.chat-msg--ai .chat-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 18px 10px 10px;
+}
+
+.chat-attachment-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #1d6f42;
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+
+.chat-attachment > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-attachment small {
+    font-size: 12px;
+    color: var(--claude-muted);
 }
 
 .chat-ok {
@@ -881,8 +1120,22 @@ body.landing {
         padding: 36px 18px 18px;
         border-radius: 16px;
     }
-    .chat-body {
+    .chat-scenes {
         padding: 18px 14px 20px;
+    }
+    .chat-tabs {
+        padding: 0 4px;
+        gap: 0;
+        justify-content: space-between;
+    }
+    .chat-tabs label {
+        padding: 12px 8px 11px;
+        font-size: 10px;
+        letter-spacing: .1em;
+    }
+    .chat-tabs label::after {
+        left: 8px;
+        right: 8px;
     }
     .chat-msg--user {
         font-size: 13.5px;

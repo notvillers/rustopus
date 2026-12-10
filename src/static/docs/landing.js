@@ -124,3 +124,58 @@
             });
     }
 })();
+/* The example conversation in the MCP band plays its four scenes in turn.
+   The tabs work without this (they are radio inputs); all it adds is the
+   autoplay. The active tab's underline fills over the scene's time and its
+   animationend moves on, so pausing the CSS animation (off screen) pauses
+   the rotation too, with no timer to keep in step. A tab the visitor picks
+   gets its full time and the rotation carries on from there. */
+(function () {
+    var chat = document.getElementById("chat");
+    if (!chat) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var radios = Array.prototype.slice.call(chat.querySelectorAll(".chat-radio"));
+    if (!radios.length) return;
+
+    // time for every turn to rise in, then about four seconds to read
+    var durationOf = function (radio) {
+        var scene = chat.querySelector(".chat-scene--" + radio.id.replace("chat-", ""));
+        var turns = scene ? scene.children.length : 3;
+        return 0.15 + (turns - 1) * 0.6 + 0.5 + 4.2;
+    };
+    var setDuration = function (radio) {
+        chat.style.setProperty("--chat-dur", durationOf(radio).toFixed(2) + "s");
+    };
+
+    var current = function () {
+        for (var i = 0; i < radios.length; i++) if (radios[i].checked) return i;
+        return 0;
+    };
+
+    var advance = function (event) {
+        if (event.animationName !== "chat-progress") return;
+        var next = radios[(current() + 1) % radios.length];
+        setDuration(next);
+        next.checked = true; // a script's change fires no change event
+    };
+
+    radios.forEach(function (radio) {
+        radio.addEventListener("change", function () { setDuration(radio); });
+    });
+
+    setDuration(radios[current()]);
+    chat.addEventListener("animationend", advance);
+    chat.classList.add("is-autoplay");
+
+    // hold the rotation while the card is off screen, so a visitor who
+    // scrolls down to it finds the first scene, not whichever came up last
+    if ("IntersectionObserver" in window) {
+        chat.classList.add("is-offscreen");
+        new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                chat.classList.toggle("is-offscreen", !entry.isIntersecting);
+            });
+        }, { threshold: 0.25 }).observe(chat);
+    }
+})();

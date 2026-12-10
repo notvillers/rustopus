@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=22" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=24" />
     <link rel="icon" type="image/x-icon" href="/docs/assets/octo.ico?v=2"/>
     <link rel="apple-touch-icon" href="/docs/assets/apple-touch-icon.png"/>
   </head>
@@ -237,46 +237,84 @@
               </div>
             </li>
           </ol>
-
-          <ul class="mcp-tools" aria-label="Available tools">
-            <li>search_products</li>
-            <li>get_product</li>
-            <li>list_categories</li>
-            <li>catalog_status</li>
-            <li>export_products</li>
-            <li>list_invoices</li>
-            <li>get_invoice</li>
-            <li>export_invoices</li>
-            <li class="mcp-tools-write" title="Places real orders; available when the connector allows it">submit_order</li>
-          </ul>
         </div>
 
-        <figure class="chat">
+        <!-- one capability per scene. The tabs are radio inputs, like the
+             format tabs above, so switching works without scripts; landing.js
+             only adds the autoplay, which carries on from whichever tab a
+             visitor picks. Scenes
+             share one grid cell, so the card keeps the height of the tallest
+             and the page does not jump when they change. -->
+        <figure class="chat" id="chat">
+          <input class="chat-radio" type="radio" name="chat-scene" id="chat-search" checked>
+          <input class="chat-radio" type="radio" name="chat-scene" id="chat-order">
+          <input class="chat-radio" type="radio" name="chat-scene" id="chat-invoices">
+          <input class="chat-radio" type="radio" name="chat-scene" id="chat-export">
           <figcaption class="demo-bar">
             <span class="demo-bar-name">EXAMPLE CONVERSATION IN CLAUDE</span>
             <span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </figcaption>
-          <div class="chat-body">
-            <p class="chat-msg chat-msg--user">Is OR-T2420 in stock, and what do I pay for it?</p>
-            <p class="chat-tool"><span>search_products</span>("OR-T2420")</p>
-            <p class="chat-msg chat-msg--ai">Yes &mdash; <b>OR-T2420</b> (Toner, fekete) has <b>148</b> in stock. Your price is <b>4&nbsp;290&nbsp;Ft</b> net.</p>
+          <div class="chat-tabs">
+            <label for="chat-search">SEARCH</label>
+            <label for="chat-order">ORDER</label>
+            <label for="chat-invoices">INVOICES</label>
+            <label for="chat-export">EXPORT</label>
+          </div>
+          <div class="chat-scenes">
+            <div class="chat-scene chat-scene--search">
+              <p class="chat-msg chat-msg--user">Is OR-T2420 in stock, and what do I pay for it?</p>
+              <p class="chat-tool"><span>get_product</span>(no: "OR-T2420")</p>
+              <div class="chat-msg chat-msg--ai">
+                <p>Yes &mdash; it&rsquo;s in stock, at your own price:</p>
+                <!-- get_product answers with the product's image URLs, so a
+                     client can show the picture inline; this one is a
+                     placeholder drawing -->
+                <div class="chat-card chat-product">
+                  <img src="/docs/assets/chat-toner.svg" width="84" height="84" alt="Product photo placeholder: a black toner cartridge">
+                  <dl>
+                    <dt>OR-T2420</dt><dd>Toner, fekete</dd>
+                    <dt>In stock</dt><dd><b>148</b> pcs</dd>
+                    <dt>Your price</dt><dd><b>4&nbsp;290&nbsp;Ft</b> net</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
 
             <!-- the assistant confirms the lines before ordering, as the
                  server's instructions require, and the answer carries the
                  delivery charge Octopus adds on its own -->
-            <p class="chat-msg chat-msg--user">Order 10, delivered to us.</p>
-            <p class="chat-msg chat-msg--ai">That&rsquo;s <b>10 &times; OR-T2420</b> for <b>42&nbsp;900&nbsp;Ft</b> net, delivered to your default address. Shall I place the order?</p>
-            <p class="chat-msg chat-msg--user chat-msg--short">Yes, go ahead.</p>
-            <p class="chat-tool chat-tool--write"><span>submit_order</span>(items: [{no: "OR-T2420", quantity: 10}], delivery_mode: 2)</p>
-            <p class="chat-msg chat-msg--ai"><span class="chat-ok">&#10003;</span> Order placed &mdash; all 10 recorded. Octopus added <b>1&nbsp;990&nbsp;Ft</b> delivery, so the total is <b>44&nbsp;890&nbsp;Ft</b> net.</p>
+            <div class="chat-scene chat-scene--order">
+              <p class="chat-msg chat-msg--user">Order 10 of OR-T2420, delivered to us.</p>
+              <p class="chat-msg chat-msg--ai">That&rsquo;s <b>10 &times; OR-T2420</b> for <b>42&nbsp;900&nbsp;Ft</b> net, delivered to your default address. Shall I place the order?</p>
+              <p class="chat-msg chat-msg--user chat-msg--short">Yes, go ahead.</p>
+              <p class="chat-tool chat-tool--write"><span>submit_order</span>(items: [{no: "OR-T2420", quantity: 10}], delivery_mode: 2)</p>
+              <p class="chat-msg chat-msg--ai"><span class="chat-ok">&#10003;</span> Order placed &mdash; all 10 recorded. Octopus added <b>1&nbsp;990&nbsp;Ft</b> delivery, so the total is <b>44&nbsp;890&nbsp;Ft</b> net.</p>
+            </div>
 
-            <p class="chat-msg chat-msg--user">Which of my invoices are still unpaid?</p>
-            <p class="chat-tool"><span>list_invoices</span>(unpaid_only: true)</p>
-            <p class="chat-msg chat-msg--ai"><b>3</b> invoices are open, <b>182&nbsp;400&nbsp;Ft</b> in total. The oldest is due on 30&nbsp;Nov.</p>
+            <div class="chat-scene chat-scene--invoices">
+              <p class="chat-msg chat-msg--user">Which of my invoices are still unpaid?</p>
+              <p class="chat-tool"><span>list_invoices</span>(unpaid_only: true)</p>
+              <div class="chat-msg chat-msg--ai">
+                <p><b>3</b> invoices are open, <b>182&nbsp;400&nbsp;Ft</b> in total:</p>
+                <ul class="chat-list">
+                  <li><span>Due 30&nbsp;Nov</span><b>96&nbsp;500&nbsp;Ft</b></li>
+                  <li><span>Due 12&nbsp;Dec</span><b>54&nbsp;300&nbsp;Ft</b></li>
+                  <li><span>Due 22&nbsp;Dec</span><b>31&nbsp;600&nbsp;Ft</b></li>
+                </ul>
+              </div>
+            </div>
 
-            <p class="chat-msg chat-msg--user">Put these in an Excel file for me.</p>
-            <p class="chat-tool"><span>export_invoices</span>(unpaid_only: true, format: "xlsx")</p>
-            <p class="chat-msg chat-msg--ai">Done &mdash; <span class="chat-file">invoice.xlsx</span> is ready to download.</p>
+            <div class="chat-scene chat-scene--export">
+              <p class="chat-msg chat-msg--user">Put my open invoices in an Excel file for me.</p>
+              <p class="chat-tool"><span>export_invoices</span>(unpaid_only: true, format: "xlsx")</p>
+              <div class="chat-msg chat-msg--ai">
+                <p>Done &mdash; here it is:</p>
+                <p class="chat-attachment">
+                  <span class="chat-attachment-icon" aria-hidden="true">XLSX</span>
+                  <span><span class="chat-file">invoice.xlsx</span><small>3 invoices &middot; ready to download</small></span>
+                </p>
+              </div>
+            </div>
           </div>
         </figure>
       </div>
@@ -334,6 +372,6 @@
     </footer>
 
     <script src="/docs/landing-config.js" charset="UTF-8"> </script>
-    <script src="/docs/landing.js?v=4" charset="UTF-8"> </script>
+    <script src="/docs/landing.js?v=6" charset="UTF-8"> </script>
   </body>
 </html>
