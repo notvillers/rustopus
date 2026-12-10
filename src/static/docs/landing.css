@@ -1123,10 +1123,11 @@ body.landing {
     .chat-scenes {
         padding: 18px 14px 20px;
     }
+    /* left-aligned like the wider layout: spreading the tabs across the
+       card scatters them on a phone held sideways */
     .chat-tabs {
         padding: 0 4px;
         gap: 0;
-        justify-content: space-between;
     }
     .chat-tabs label {
         padding: 12px 8px 11px;
