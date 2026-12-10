@@ -1277,6 +1277,139 @@ body.landing {
     text-decoration: underline;
 }
 
+/* landing footer: mark, links and the live API status on one rule */
+.site-footer {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 72px 20px 44px;
+}
+
+.site-footer-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px 40px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, .3);
+}
+
+.site-footer-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+}
+
+.site-footer-name {
+    font-family: var(--serif);
+    font-size: 24px;
+    letter-spacing: .02em;
+    color: #fff;
+}
+
+.site-footer-tag {
+    font-size: 12px;
+    opacity: .75;
+}
+
+.site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 28px;
+}
+
+.site-footer-links a {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .24em;
+    color: var(--cream);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+}
+
+.site-footer-links a:hover {
+    border-bottom-color: rgba(255, 255, 255, .6);
+}
+
+/* the status pill: grey while checking, green when /get-test answered,
+   amber when it did not */
+.api-status {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 7px 14px 7px 12px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    background: rgba(0, 30, 150, .25);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    color: var(--cream);
+}
+
+.api-status[hidden] {
+    display: none;
+}
+
+.api-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .5);
+}
+
+.api-status[data-state="checking"] .api-status-dot {
+    animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.api-status[data-state="up"] .api-status-dot {
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .25), 0 0 10px rgba(74, 222, 128, .8);
+}
+
+.api-status[data-state="down"] .api-status-dot {
+    background: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, .25);
+}
+
+@keyframes status-pulse {
+    50% { opacity: .3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .api-status[data-state="checking"] .api-status-dot {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .site-footer-inner {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+    }
+    .site-footer-brand {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+    .api-status {
+        justify-self: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .site-footer {
+        padding: 56px 11px 36px;
+    }
+    .site-footer-links {
+        gap: 12px 22px;
+    }
+}
+
 /* on the light swagger page the footer sits on #fafafa */
 body.swagger-page .colophon {
     color: #3b4151;

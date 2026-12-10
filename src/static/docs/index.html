@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=19" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=20" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -303,11 +303,32 @@
       </p>
     </section>
 -->
-    <footer class="colophon">
-      <a href="https://github.com/notvillers/rustopus" target="_blank">RUSTOPUS</a> &middot; <a href="/LICENSE" target="_blank">MIT LICENSE</a>
+    <!-- footer: the mark, the links, and a live status read from /get-test.
+         The status stays hidden until landing.js has something to say, so a
+         visitor without scripts never sees a check that never finishes.
+         swagger.html keeps the plain .colophon footer. -->
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="site-footer-brand">
+          <span class="site-footer-name">RUSTOPUS</span>
+          <span class="site-footer-tag">Octopus 8, in English.</span>
+        </div>
+
+        <nav class="site-footer-links" aria-label="Footer">
+          <a href="/docs/swagger.html">API REFERENCE</a>
+          <a href="/docs/openapi.yaml">OPENAPI.YAML</a>
+          <a href="https://github.com/notvillers/rustopus" target="_blank" rel="noopener">GITHUB</a>
+          <a href="/LICENSE" target="_blank">MIT LICENSE</a>
+        </nav>
+
+        <p class="api-status" id="api-status" role="status" aria-live="polite" data-state="checking" hidden>
+          <span class="api-status-dot" aria-hidden="true"></span>
+          <span class="api-status-text">CHECKING API&hellip;</span>
+        </p>
+      </div>
     </footer>
 
     <script src="/docs/landing-config.js" charset="UTF-8"> </script>
-    <script src="/docs/landing.js?v=2" charset="UTF-8"> </script>
+    <script src="/docs/landing.js?v=3" charset="UTF-8"> </script>
   </body>
 </html>
