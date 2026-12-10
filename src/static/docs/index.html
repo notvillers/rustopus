@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=20" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=21" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -91,8 +91,12 @@
     <div class="dive-terminal">
       <p class="terminal-label">CALL VIA TERMINAL</p>
       <div class="terminal">
-        <!-- domain is filled in by landing.js from landing-config.js -->
+        <span class="terminal-prompt" aria-hidden="true">$</span>
+        <!-- landing.js fills the domain from landing-config.js and colours
+             the parts; this plain text is what a visitor without scripts sees -->
         <code id="terminal-cmd">curl "https://&lt;domain&gt;/get-bulk?url=&lt;wsdl&gt;&amp;authcode=&lt;code&gt;&amp;pid=&lt;partner_id&gt;"</code>
+        <!-- hidden until landing.js wires it up: without scripts it could not copy -->
+        <button class="terminal-copy" id="terminal-copy" type="button" hidden>COPY</button>
       </div>
     </div>
 
@@ -329,6 +333,6 @@
     </footer>
 
     <script src="/docs/landing-config.js" charset="UTF-8"> </script>
-    <script src="/docs/landing.js?v=3" charset="UTF-8"> </script>
+    <script src="/docs/landing.js?v=4" charset="UTF-8"> </script>
   </body>
 </html>

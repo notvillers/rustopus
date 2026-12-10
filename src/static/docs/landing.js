@@ -1,15 +1,84 @@
 // Fills the "CALL VIA TERMINAL" example and the MCP band's server URL on the
-// landing page with the deployment's API base URL, and runs the footer's
-// live status check. The value comes from landing-config.js
+// landing page with the deployment's API base URL, wires the terminal's copy
+// button, and runs the footer's live status check. The value comes from landing-config.js
 // (RUSTOPUS_API_BASE); when unset or empty, the page's own origin is used.
 // External file (not inline) because the server's CSP is script-src 'self'.
 (function () {
     var base = (window.RUSTOPUS_API_BASE || "").replace(/\/+$/, "")
         || window.location.origin;
 
+    // The terminal command, built from spans so each part can be coloured.
+    // textContent only, never innerHTML: the base comes from a config file
+    // and nothing from it should be parsed as markup. A <wbr> before each
+    // separator lets a narrow screen wrap between parameters rather than
+    // inside one.
     var cmd = document.getElementById("terminal-cmd");
+    var params = [["url", "<wsdl>"], ["authcode", "<code>"], ["pid", "<partner_id>"]];
+    var command = 'curl "' + base + "/get-bulk?" + params.map(function (p) {
+        return p[0] + "=" + p[1];
+    }).join("&") + '"';
+
     if (cmd && base) {
-        cmd.textContent = 'curl "' + base + '/get-bulk?url=<wsdl>&authcode=<code>&pid=<partner_id>"';
+        var part = function (cls, text, parent) {
+            var span = document.createElement("span");
+            span.className = cls;
+            span.textContent = text;
+            (parent || cmd).appendChild(span);
+            return span;
+        };
+        var wbr = function () { cmd.appendChild(document.createElement("wbr")); };
+
+        cmd.textContent = "";
+        part("tc-cmd", "curl");
+        cmd.appendChild(document.createTextNode(" "));
+        part("tc-punct", '"');
+        part("tc-base", base);
+        wbr();
+        part("tc-path", "/get-bulk");
+        // each "&key=<value>" is one unbreakable group (.tc-param is nowrap):
+        // the browser also finds break points after "=", which split a key
+        // from its value
+        params.forEach(function (p, i) {
+            wbr();
+            var group = part("tc-param", "");
+            part("tc-punct", i === 0 ? "?" : "&", group);
+            part("tc-key", p[0], group);
+            part("tc-punct", "=", group);
+            part("tc-val", p[1], group);
+        });
+        part("tc-punct", '"');
+    }
+
+    // Copy button: the Clipboard API where the page is a secure context,
+    // otherwise select the command and try execCommand; if even that is
+    // refused the selection stays, ready for the visitor's own Ctrl+C.
+    var copy = document.getElementById("terminal-copy");
+    if (copy && cmd) {
+        var reset = null;
+        var say = function (label) {
+            copy.textContent = label;
+            clearTimeout(reset);
+            reset = setTimeout(function () { copy.textContent = "COPY"; }, 2000);
+        };
+        var fallback = function () {
+            var range = document.createRange();
+            range.selectNodeContents(cmd);
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            say(ok ? "COPIED" : "SELECTED");
+        };
+
+        copy.hidden = false;
+        copy.addEventListener("click", function () {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(command).then(function () { say("COPIED"); }, fallback);
+            } else {
+                fallback();
+            }
+        });
     }
 
     // the MCP band's "server URL" step

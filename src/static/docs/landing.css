@@ -1039,8 +1039,66 @@ body.landing {
 
 .dive-terminal .terminal code {
     display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.6;
     white-space: normal;
-    overflow-wrap: anywhere;
+    /* break-word, not anywhere: "anywhere" makes every character a break
+       opportunity and splits pid= from its value; this keeps the <wbr>s
+       landing.js puts between parameters as the places to wrap */
+    overflow-wrap: break-word;
+}
+
+/* prompt, command and copy button on one row */
+.dive-terminal .terminal {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.terminal-prompt {
+    flex: none;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9aa3c7;
+    user-select: none;
+}
+
+/* the command's parts, coloured by landing.js */
+.tc-cmd   { color: #1b2340; font-weight: 700; }
+.tc-punct { color: #8a93b8; }
+.tc-base  { color: #5a6aa8; }
+.tc-path  { color: var(--ko-blue); font-weight: 700; }
+.tc-key   { color: var(--ko-blue); }
+.tc-val   { color: #8a5a00; }
+.tc-param { white-space: nowrap; }
+
+.terminal-copy {
+    flex: none;
+    align-self: center;
+    min-width: 76px;
+    margin: -4px -6px -4px 4px;
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    color: var(--ko-blue);
+    background: rgba(0, 56, 232, .07);
+    border: 1px solid rgba(0, 56, 232, .25);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.terminal-copy:hover {
+    background: var(--ko-blue);
+    border-color: var(--ko-blue);
+    color: #fff;
+}
+
+.terminal-copy:focus-visible {
+    outline: 2px solid var(--ko-blue);
+    outline-offset: 2px;
 }
 
 /* --------------------------- dive: tiles -------------------------- */
@@ -1217,6 +1275,14 @@ body.landing {
     .dive-terminal .terminal code {
         font-size: 12px;
         line-height: 1.6;
+    }
+    .terminal-prompt {
+        font-size: 12px;
+    }
+    /* the command wraps over several lines here; the button sits at the top */
+    .terminal-copy {
+        align-self: flex-start;
+        margin-top: -2px;
     }
     .dive-tile {
         width: 42px;
