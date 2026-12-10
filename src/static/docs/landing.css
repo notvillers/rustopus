@@ -895,27 +895,60 @@ body.landing {
 
 /* ---------------------------- endpoints --------------------------- */
 
+/* the nine REST endpoints as chips under the terminal, each a deep link
+   into its Swagger operation */
+.endpoints-label {
+    margin-top: 30px;
+}
+
 .endpoints {
-    max-width: 1420px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 56px 20px 0;
+    padding: 0;
+    list-style: none;
 }
 
-.endpoint-strip {
-    margin: 0;
-    font-size: 13px;
-    line-height: 2.2;
-    letter-spacing: .06em;
-}
-
-.endpoint-strip a {
+.ep {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 5px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    font-size: 12px;
     color: #fff;
     text-decoration: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .45);
+    transition: background .15s, border-color .15s;
 }
 
-.endpoint-strip a:hover {
-    border-bottom-color: #fff;
+.ep:hover,
+.ep:focus-visible {
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .7);
+}
+
+.ep:focus-visible {
+    outline: 2px solid var(--cream);
+    outline-offset: 2px;
+}
+
+.ep-method {
+    padding: 3px 7px 2px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--ko-blue);
+    background: var(--cream);
+}
+
+/* the one endpoint that writes */
+.ep-method--post {
+    background: #ffe9a8;
 }
 
 /* ------------------------------ dive ------------------------------ */

@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=21" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=22" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -98,6 +98,22 @@
         <!-- hidden until landing.js wires it up: without scripts it could not copy -->
         <button class="terminal-copy" id="terminal-copy" type="button" hidden>COPY</button>
       </div>
+
+      <!-- every REST endpoint, each deep-linking into its Swagger operation as
+           swagger.html#/{Tag}/{method}_{path_with_underscores}. Adding or
+           renaming an endpoint means a chip here as well as openapi.yaml. -->
+      <p class="terminal-label endpoints-label">ALL NINE ENDPOINTS</p>
+      <ul class="endpoints">
+        <li><a class="ep" href="/docs/swagger.html#/Bulk/get_get_bulk" title="Products, prices, stock, images and barcodes in one call"><span class="ep-method ep-method--get">GET</span> /get-bulk</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Products/get_get_product" title="Product master data"><span class="ep-method ep-method--get">GET</span> /get-product</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Stocks/get_get_stock" title="Stock levels"><span class="ep-method ep-method--get">GET</span> /get-stock</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Prices/get_get_price" title="Partner prices"><span class="ep-method ep-method--get">GET</span> /get-price</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Images/get_get_image" title="Product image URLs"><span class="ep-method ep-method--get">GET</span> /get-image</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Barcodes/get_get_barcode" title="Barcodes (EAN)"><span class="ep-method ep-method--get">GET</span> /get-barcode</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Invoices/get_get_invoice" title="Invoices and their lines"><span class="ep-method ep-method--get">GET</span> /get-invoice</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Mat/get_get_mat" title="Mathematical models"><span class="ep-method ep-method--get">GET</span> /get-mat</a></li>
+        <li><a class="ep" href="/docs/swagger.html#/Orders/post_post_order" title="Submit an order"><span class="ep-method ep-method--post">POST</span> /post-order</a></li>
+      </ul>
     </div>
 
     <!-- the translation itself, shown rather than described: one product as
@@ -291,22 +307,6 @@
       </section>
     </main>
 
-<!--
-    <section class="endpoints">
-      <p class="terminal-label">ENDPOINTS</p>
-      <p class="endpoint-strip">
-        <a href="/docs/swagger.html#/Bulk/get_get_bulk">/get-bulk</a> &middot;
-        <a href="/docs/swagger.html#/Products/get_get_product">/get-product</a> &middot;
-        <a href="/docs/swagger.html#/Stocks/get_get_stock">/get-stock</a> &middot;
-        <a href="/docs/swagger.html#/Prices/get_get_price">/get-price</a> &middot;
-        <a href="/docs/swagger.html#/Images/get_get_image">/get-image</a> &middot;
-        <a href="/docs/swagger.html#/Barcodes/get_get_barcode">/get-barcode</a> &middot;
-        <a href="/docs/swagger.html#/Invoices/get_get_invoice">/get-invoice</a> &middot;
-        <a href="/docs/swagger.html#/Mat/get_get_mat">/get-mat</a> &middot;
-        <a href="/docs/swagger.html#/Orders/post_post_order">/post-order</a>
-      </p>
-    </section>
--->
     <!-- footer: the mark, the links, and a live status read from /get-test.
          The status stays hidden until landing.js has something to say, so a
          visitor without scripts never sees a check that never finishes.
