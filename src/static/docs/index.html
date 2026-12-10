@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=15" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=18" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -64,22 +64,22 @@
         <div class="dive-ticker">
           <div class="dive-ticker-track">
             <ul class="dive-ticker-list">
-              <li>HUNGARIAN IN, ENGLISH OUT</li>
+              <li>9 REST ENDPOINTS + MCP</li>
               <li>XML, CSV OR XLSX</li>
-              <li>/GET-BULK &mdash; CALL ONCE, GET EVERYTHING</li>
-              <li>MCP FOR YOUR AI ASSISTANT</li>
+              <li>HUNGARIAN OR ENGLISH TAGS</li>
+              <li>CACHED CATALOG &mdash; 0.2 S, NOT 4 MIN</li>
+              <li>DUPLICATE-ORDER GUARD</li>
               <li>OAUTH SIGN-IN WITH YOUR AUTHCODE</li>
-              <li>BUILT WITH RUST</li>
-              <li>OPEN SOURCE &bull; MIT LICENSE</li>
+              <li>BUILT WITH RUST &bull; MIT LICENSE</li>
             </ul>
             <ul class="dive-ticker-list" aria-hidden="true">
-              <li>HUNGARIAN IN, ENGLISH OUT</li>
+              <li>9 REST ENDPOINTS + MCP</li>
               <li>XML, CSV OR XLSX</li>
-              <li>/GET-BULK &mdash; CALL ONCE, GET EVERYTHING</li>
-              <li>MCP FOR YOUR AI ASSISTANT</li>
+              <li>HUNGARIAN OR ENGLISH TAGS</li>
+              <li>CACHED CATALOG &mdash; 0.2 S, NOT 4 MIN</li>
+              <li>DUPLICATE-ORDER GUARD</li>
               <li>OAUTH SIGN-IN WITH YOUR AUTHCODE</li>
-              <li>BUILT WITH RUST</li>
-              <li>OPEN SOURCE &bull; MIT LICENSE</li>
+              <li>BUILT WITH RUST &bull; MIT LICENSE</li>
             </ul>
           </div>
         </div>
@@ -197,7 +197,7 @@
       <section class="feature feature--sea">
         <p class="feature-no">#3 AGGREGATE</p>
         <h2>CALL ONCE, GET EVERYTHING</h2>
-        <p><code>/get-bulk</code>COMPOSES PRODUCTS, PRICES, STOCKS, IMAGES AND BARCODES INTO A SINGLE RESPONSE WITH PER-CALL FALLBACK ERRORS.</p>
+        <p><code>/get-bulk</code> COMPOSES PRODUCTS, PRICES, STOCKS, IMAGES AND BARCODES INTO A SINGLE RESPONSE WITH PER-CALL FALLBACK ERRORS.</p>
       </section>
 
       <section class="feature feature--mcp">
@@ -206,6 +206,86 @@
         <p><code>/mcp</code> LETS AN AI ASSISTANT SEARCH PRODUCTS, PRICES AND STOCK, READ INVOICES, EXPORT TO XLSX OR CSV AND &mdash; WHEN ENABLED &mdash; PLACE ORDERS. SIGN IN VIA OAUTH WITH YOUR OCTOPUS AUTHCODE.</p>
       </section>
     </main>
+
+    <!-- the MCP endpoint in its own band: how to connect on the left, what a
+         conversation looks like on the right. The conversation is an
+         illustration (made-up product and amounts); the tool names are the
+         real ones from service/mcp/tools.rs. Connectors are issued by hand,
+         so step 1 points to the operator and names no admin surface. -->
+    <section class="mcp" aria-labelledby="mcp-title">
+      <div class="mcp-panel">
+        <div class="mcp-copy">
+          <p class="terminal-label">MODEL CONTEXT PROTOCOL <span class="beta-tag">BETA</span></p>
+          <h2 class="mcp-title" id="mcp-title">JUST ASK<br>YOUR CATALOG</h2>
+          <p class="mcp-lede">CONNECT AN AI ASSISTANT TO <code>/mcp</code> AND IT CAN SEARCH YOUR PRODUCTS, QUOTE YOUR OWN PRICES, CHECK STOCK, READ YOUR INVOICES, EXPORT ANY OF IT TO A FILE &mdash; AND, WHEN YOUR CONNECTOR ALLOWS IT, PLACE ORDERS.</p>
+
+          <ol class="mcp-steps">
+            <li>
+              <span class="mcp-step-no">01</span>
+              <div>
+                <h3>GET A CONNECTOR</h3>
+                <p>ASK YOUR RUSTOPUS OPERATOR FOR A CLIENT ID AND SECRET.</p>
+              </div>
+            </li>
+            <li>
+              <span class="mcp-step-no">02</span>
+              <div>
+                <h3>ADD IT TO CLAUDE</h3>
+                <p>AS A CUSTOM CONNECTOR &mdash; OR IN ANY MCP CLIENT &mdash; WITH THE SERVER URL <code id="mcp-url">https://&lt;domain&gt;/mcp</code></p>
+              </div>
+            </li>
+            <li>
+              <span class="mcp-step-no">03</span>
+              <div>
+                <h3>SIGN IN AND ASK</h3>
+                <p>WITH YOUR OCTOPUS AUTHCODE AND PARTNER ID. NO NEW ACCOUNT, NO PASSWORD.</p>
+              </div>
+            </li>
+          </ol>
+
+          <ul class="mcp-tools" aria-label="Available tools">
+            <li>search_products</li>
+            <li>get_product</li>
+            <li>list_categories</li>
+            <li>catalog_status</li>
+            <li>export_products</li>
+            <li>list_invoices</li>
+            <li>get_invoice</li>
+            <li>export_invoices</li>
+            <li class="mcp-tools-write" title="Places real orders; available when the connector allows it">submit_order</li>
+          </ul>
+        </div>
+
+        <figure class="chat">
+          <figcaption class="demo-bar">
+            <span class="demo-bar-name">EXAMPLE CONVERSATION IN CLAUDE</span>
+            <span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </figcaption>
+          <div class="chat-body">
+            <p class="chat-msg chat-msg--user">Is OR-T2420 in stock, and what do I pay for it?</p>
+            <p class="chat-tool"><span>search_products</span>("OR-T2420")</p>
+            <p class="chat-msg chat-msg--ai">Yes &mdash; <b>OR-T2420</b> (Toner, fekete) has <b>148</b> in stock. Your price is <b>4&nbsp;290&nbsp;Ft</b> net.</p>
+
+            <!-- the assistant confirms the lines before ordering, as the
+                 server's instructions require, and the answer carries the
+                 delivery charge Octopus adds on its own -->
+            <p class="chat-msg chat-msg--user">Order 10, delivered to us.</p>
+            <p class="chat-msg chat-msg--ai">That&rsquo;s <b>10 &times; OR-T2420</b> for <b>42&nbsp;900&nbsp;Ft</b> net, delivered to your default address. Shall I place the order?</p>
+            <p class="chat-msg chat-msg--user chat-msg--short">Yes, go ahead.</p>
+            <p class="chat-tool chat-tool--write"><span>submit_order</span>(items: [{no: "OR-T2420", quantity: 10}], delivery_mode: 2)</p>
+            <p class="chat-msg chat-msg--ai"><span class="chat-ok">&#10003;</span> Order placed &mdash; all 10 recorded. Octopus added <b>1&nbsp;990&nbsp;Ft</b> delivery, so the total is <b>44&nbsp;890&nbsp;Ft</b> net.</p>
+
+            <p class="chat-msg chat-msg--user">Which of my invoices are still unpaid?</p>
+            <p class="chat-tool"><span>list_invoices</span>(unpaid_only: true)</p>
+            <p class="chat-msg chat-msg--ai"><b>3</b> invoices are open, <b>182&nbsp;400&nbsp;Ft</b> in total. The oldest is due on 30&nbsp;Nov.</p>
+
+            <p class="chat-msg chat-msg--user">Put these in an Excel file for me.</p>
+            <p class="chat-tool"><span>export_invoices</span>(unpaid_only: true, format: "xlsx")</p>
+            <p class="chat-msg chat-msg--ai">Done &mdash; <span class="chat-file">invoice.xlsx</span> is ready to download.</p>
+          </div>
+        </figure>
+      </div>
+    </section>
 <!--
     <section class="endpoints">
       <p class="terminal-label">ENDPOINTS</p>
@@ -227,6 +307,6 @@
     </footer>
 
     <script src="/docs/landing-config.js" charset="UTF-8"> </script>
-    <script src="/docs/landing.js" charset="UTF-8"> </script>
+    <script src="/docs/landing.js?v=2" charset="UTF-8"> </script>
   </body>
 </html>

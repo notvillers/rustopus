@@ -515,7 +515,8 @@ body.landing {
     pointer-events: none;
 }
 
-/* #4 MCP — octopus8 decoration, only its LEFT HALF showing */
+/* #4 MCP — octopus8 decoration: the whole "O" mark and its rays, sitting
+   against the right edge. Cropping the ring in half read as a stray "C". */
 .feature--mcp {
     position: relative;
     isolation: isolate;
@@ -528,18 +529,16 @@ body.landing {
     right: -0px;
     bottom: -40px;
     left: -30px;
-    /* Octopus8 (square) sized fixed and pushed right by half its width via
-       calc(100% + 150px), so its centre line sits on the card's right edge:
-       the right half overflows and is clipped, leaving the LEFT HALF flush
-       right. No hard-cut mask needed — the box edge does the cropping. */
-    background: url("/docs/assets/octopus8_small.webp") no-repeat calc(100% + 150px) center / 300px 300px;
+    /* the ring is the middle ~40% of the square image, so at 260px it is
+       ~105px wide; pushed 60px past the edge, only the outer rays clip */
+    background: url("/docs/assets/octopus8_small.webp") no-repeat calc(100% + 60px) 40% / 260px 260px;
     /* same blend as the others: fade the left and bottom edges into the blue */
     -webkit-mask-image:
-        linear-gradient(to right, transparent 48%, #000 78%),
+        linear-gradient(to right, transparent 30%, #000 70%),
         linear-gradient(to top, transparent 0%, #000 30%);
     -webkit-mask-composite: source-in;
     mask-image:
-        linear-gradient(to right, transparent 48%, #000 78%),
+        linear-gradient(to right, transparent 30%, #000 70%),
         linear-gradient(to top, transparent 0%, #000 30%);
     mask-composite: intersect;
     opacity: .16;
@@ -595,6 +594,291 @@ body.landing {
     border-radius: 2px;
     color: #fff;
     text-transform: none;
+}
+
+/* ------------------------------- mcp ------------------------------ */
+
+/* The MCP band: the hero's lighter panel and dot texture again, so the two
+   bands bracket the page, with the connect steps on the left and an example
+   conversation on the right. */
+.mcp {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 80px 20px 0;
+}
+
+.mcp-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+    padding: 60px 56px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #1f55ff 0%, #1048f5 55%, #0a3fee 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset;
+}
+
+.mcp-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .2) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 80% at 25% 50%, #000 10%, transparent 100%);
+    mask-image: radial-gradient(ellipse 60% 80% at 25% 50%, #000 10%, transparent 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.mcp .beta-tag {
+    top: -1px;
+    margin-left: 8px;
+}
+
+.mcp-title {
+    margin: 18px 0 18px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(36px, 4.6vw, 60px);
+    line-height: .95;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.mcp-lede,
+.mcp-steps p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: .12em;
+}
+
+.mcp-lede {
+    max-width: 520px;
+}
+
+.mcp code {
+    background: rgba(255, 255, 255, .12);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: #fff;
+    text-transform: none;
+    letter-spacing: .02em;
+    overflow-wrap: anywhere;
+}
+
+.mcp-steps {
+    margin: 34px 0 30px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 20px;
+}
+
+.mcp-steps li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: baseline;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+}
+
+.mcp-step-no {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1;
+    color: #fff;
+    opacity: .55;
+}
+
+.mcp-steps h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    color: #fff;
+}
+
+.mcp-tools {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mcp-tools li {
+    font-size: 11px;
+    padding: 5px 11px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    color: var(--cream);
+}
+
+/* ---- the example conversation ---- */
+
+/* Styled after Claude's light theme (warm paper, beige user bubbles, the
+   assistant's answer as plain serif text, the clay accent on tool calls),
+   so it is plain at a glance which client this works in. Colours only: no
+   logo or other brand asset is reproduced. */
+.chat {
+    --claude-paper: #faf9f5;
+    --claude-ink: #141413;
+    --claude-muted: #73726c;
+    --claude-line: #e8e6dc;
+    --claude-bubble: #f0eee6;
+    --claude-clay: #c96442;
+
+    position: relative;
+    margin: 0;
+    background: var(--claude-paper);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 20, 120, .4);
+}
+
+.chat .demo-bar {
+    color: var(--claude-muted);
+    border-bottom-color: var(--claude-line);
+}
+
+.chat-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.chat-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--claude-line);
+}
+
+.chat-dots i:first-child {
+    background: var(--claude-clay);
+}
+
+.chat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px 20px 24px;
+}
+
+.chat-msg {
+    margin: 0;
+    color: var(--claude-ink);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* the user's turn: a beige bubble on the right, in a sans face */
+.chat-msg--user {
+    align-self: flex-end;
+    max-width: 86%;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--claude-bubble);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.chat-msg--user:not(:first-child) {
+    margin-top: 14px;
+}
+
+/* a reply inside the same exchange ("Yes, go ahead") stays close to the
+   question it answers */
+.chat-msg--user.chat-msg--short {
+    margin-top: 0;
+}
+
+/* the assistant's turn: no bubble, serif text across the column */
+.chat-msg--ai {
+    align-self: stretch;
+    padding: 0 2px;
+    font-family: "Tiempos Text", Charter, "Bitstream Charter", Georgia, serif;
+    font-size: 15px;
+    /* Georgia defaults to old-style figures, which make prices and article
+       numbers bob up and down */
+    font-variant-numeric: lining-nums;
+}
+
+/* a tool call: the small outlined row a client shows while a tool runs */
+.chat-tool {
+    align-self: flex-start;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 5px 10px;
+    border: 1px solid var(--claude-line);
+    border-radius: 8px;
+    background: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--claude-muted);
+}
+
+.chat-tool span {
+    color: var(--claude-clay);
+    font-weight: 700;
+}
+
+/* submit_order is the one tool that changes anything: a tinted row here
+   and an amber chip in the tool list set it apart from the read-only ones */
+.chat-tool--write {
+    border-color: #f0cdbd;
+    background: #fbefe9;
+}
+
+.mcp-tools .mcp-tools-write {
+    border-color: #ffe9a8;
+    background: rgba(255, 233, 168, .14);
+    color: #ffe9a8;
+}
+
+.chat-ok {
+    color: #3f7d4a;
+    font-weight: 700;
+}
+
+.chat-file {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--claude-clay);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 980px) {
+    .mcp-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+        padding: 48px 36px;
+    }
+}
+
+@media (max-width: 560px) {
+    .mcp {
+        padding: 56px 11px 0;
+    }
+    .mcp-panel {
+        padding: 36px 18px 18px;
+        border-radius: 16px;
+    }
+    .chat-body {
+        padding: 18px 14px 20px;
+    }
+    .chat-msg--user {
+        font-size: 13.5px;
+        max-width: 92%;
+    }
+    .chat-msg--ai {
+        font-size: 14.5px;
+    }
 }
 
 /* ---------------------------- endpoints --------------------------- */
