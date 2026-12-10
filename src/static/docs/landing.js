@@ -170,9 +170,9 @@
     chat.addEventListener("animationend", advance);
     chat.classList.add("is-autoplay");
 
-    // Off screen, the CSS removes every animation from the card. Coming
-    // back, the first tab is checked again and the class removed, which
-    // re-adds the animations and so replays the scene from its first turn.
+    // Off screen, the CSS empties the card and removes its animations.
+    // Coming back, the first tab is checked again and the class removed,
+    // which re-adds the animations: the scene rises in from its first turn.
     // Without IntersectionObserver the card simply plays from page load.
     if ("IntersectionObserver" in window) {
         chat.classList.add("is-offscreen");

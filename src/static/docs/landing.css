@@ -900,12 +900,20 @@ html {
     animation: chat-progress var(--chat-dur, 7s) linear both;
 }
 
-/* off screen nothing plays: the underline and the turns wait, unanimated,
-   and landing.js rewinds to the first tab when the card comes into view,
-   so a visitor arriving at it watches the conversation from its start */
+/* off screen the card waits empty, its tabs showing and no underline, and
+   landing.js rewinds to the first tab when it comes into view: a visitor
+   arriving at it sees the conversation begin, not a scene replayed */
 .chat.is-offscreen .chat-tabs label::after,
 .chat.is-offscreen .chat-scene > * {
     animation-name: none !important;
+}
+
+.chat.is-offscreen .chat-tabs label::after {
+    transform: scaleX(0) !important;
+}
+
+.chat.is-offscreen .chat-scene > * {
+    opacity: 0;
 }
 
 #chat-search:focus-visible ~ .chat-tabs label[for="chat-search"],
