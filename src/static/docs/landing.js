@@ -140,11 +140,14 @@
     var radios = Array.prototype.slice.call(chat.querySelectorAll(".chat-radio"));
     if (!radios.length) return;
 
-    // time for every turn to rise in, then about four seconds to read
+    // time for every turn to rise in, a second of thinking before each of
+    // the assistant's moves (tool calls and answers), then about four
+    // seconds to read (the delays are in landing.css, above the thinking)
     var durationOf = function (radio) {
         var scene = chat.querySelector(".chat-scene--" + radio.id.replace("chat-", ""));
         var turns = scene ? scene.children.length : 3;
-        return 0.15 + (turns - 1) * 0.6 + 0.5 + 4.2;
+        var moves = scene ? scene.querySelectorAll(":scope > .chat-msg--ai, :scope > .chat-tool").length : 2;
+        return 1.0 + (turns - 1) * 0.9 + moves * 1.0 + 0.5 + 4.2;
     };
     var setDuration = function (radio) {
         chat.style.setProperty("--chat-dur", durationOf(radio).toFixed(2) + "s");

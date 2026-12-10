@@ -904,7 +904,11 @@ html {
    landing.js rewinds to the first tab when it comes into view: a visitor
    arriving at it sees the conversation begin, not a scene replayed */
 .chat.is-offscreen .chat-tabs label::after,
-.chat.is-offscreen .chat-scene > * {
+.chat.is-offscreen .chat-scene > *,
+.chat.is-offscreen .chat-msg--ai::before,
+.chat.is-offscreen .chat-msg--ai::after,
+.chat.is-offscreen .chat-tool::before,
+.chat.is-offscreen .chat-tool::after {
     animation-name: none !important;
 }
 
@@ -970,11 +974,102 @@ html {
     animation-fill-mode: both;
 }
 
-.chat-scene > :nth-child(1) { animation-delay: .15s; }
-.chat-scene > :nth-child(2) { animation-delay: .75s; }
-.chat-scene > :nth-child(3) { animation-delay: 1.35s; }
-.chat-scene > :nth-child(4) { animation-delay: 1.95s; }
-.chat-scene > :nth-child(5) { animation-delay: 2.55s; }
+/* --d is each turn's start: the first comes 1s in, each next .9s after
+   the one before. Everything the assistant does (a tool call, an answer)
+   first spends a second thinking, so the turn after it starts that much
+   later. Every scene has the assistant's first move second;
+   only the order scene goes on past three turns. Keep durationOf in
+   landing.js in step with these numbers. */
+.chat-scene > * { animation-delay: var(--d, 0s); }
+.chat-scene > :nth-child(1) { --d: 1s; }
+.chat-scene > :nth-child(2) { --d: 1.9s; }
+.chat-scene > :nth-child(3) { --d: 3.8s; }
+.chat-scene > :nth-child(4) { --d: 4.7s; }
+.chat-scene > :nth-child(5) { --d: 6.6s; }
+
+/* ---- the assistant thinking: three dots before each of its moves ----
+
+   A tool call or an answer arrives covered by a sheet of the card's own
+   paper with three pulsing dots on it; after a second the sheet and the
+   dots fade and the turn shows through. The cover keeps the turn's own
+   size, so nothing moves when it lifts. */
+.chat-msg--ai,
+.chat-tool {
+    position: relative;
+}
+
+.chat-msg--ai::before,
+.chat-msg--ai::after,
+.chat-tool::before,
+.chat-tool::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+.chat-msg--ai::before,
+.chat-tool::before {
+    inset: -2px;
+    z-index: 1;
+    background: var(--claude-paper);
+    opacity: 0;
+}
+
+.chat-msg--ai::after,
+.chat-tool::after {
+    z-index: 2;
+    top: 9px;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+#chat-search:checked ~ .chat-scenes .chat-scene--search > .chat-msg--ai::before,
+#chat-search:checked ~ .chat-scenes .chat-scene--search > .chat-tool::before,
+#chat-order:checked ~ .chat-scenes .chat-scene--order > .chat-msg--ai::before,
+#chat-order:checked ~ .chat-scenes .chat-scene--order > .chat-tool::before,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices > .chat-msg--ai::before,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices > .chat-tool::before,
+#chat-export:checked ~ .chat-scenes .chat-scene--export > .chat-msg--ai::before,
+#chat-export:checked ~ .chat-scenes .chat-scene--export > .chat-tool::before {
+    animation: chat-think 1.25s linear var(--d) both;
+}
+
+#chat-search:checked ~ .chat-scenes .chat-scene--search > .chat-msg--ai::after,
+#chat-search:checked ~ .chat-scenes .chat-scene--search > .chat-tool::after,
+#chat-order:checked ~ .chat-scenes .chat-scene--order > .chat-msg--ai::after,
+#chat-order:checked ~ .chat-scenes .chat-scene--order > .chat-tool::after,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices > .chat-msg--ai::after,
+#chat-invoices:checked ~ .chat-scenes .chat-scene--invoices > .chat-tool::after,
+#chat-export:checked ~ .chat-scenes .chat-scene--export > .chat-msg--ai::after,
+#chat-export:checked ~ .chat-scenes .chat-scene--export > .chat-tool::after {
+    animation:
+        chat-think 1.25s linear var(--d) both,
+        chat-dots .9s linear var(--d) infinite;
+}
+
+/* shown for the first second, then faded out over the last quarter */
+@keyframes chat-think {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes chat-dots {
+    0%, 100% {
+        background: #73726c;
+        box-shadow: 10px 0 0 #d6d3c8, 20px 0 0 #d6d3c8;
+    }
+    33% {
+        background: #d6d3c8;
+        box-shadow: 10px 0 0 #73726c, 20px 0 0 #d6d3c8;
+    }
+    66% {
+        background: #d6d3c8;
+        box-shadow: 10px 0 0 #d6d3c8, 20px 0 0 #73726c;
+    }
+}
 
 @keyframes chat-in {
     from {
@@ -995,6 +1090,13 @@ html {
 
     .chat-scene > * {
         animation: none !important;
+    }
+
+    .chat-msg--ai::before,
+    .chat-msg--ai::after,
+    .chat-tool::before,
+    .chat-tool::after {
+        display: none;
     }
 }
 
