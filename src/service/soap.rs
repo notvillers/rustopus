@@ -110,9 +110,12 @@ pub async fn send(url: &str, soap_request: String, timeout: Option<Duration>) ->
 
     let response = match request.send().await {
         Ok(response) => response,
-        // A connect error (refused, DNS, TLS handshake — including one that
-        // timed out) happens before a byte of the body is written. Anything
-        // else, a timeout above all, may have been sent already.
+        // A connect error (refused, DNS, TLS handshake) happens before a byte
+        // of the body is written. Anything else, a timeout above all, may have
+        // been sent already. That includes a timeout that ran out while still
+        // connecting: the client sets no separate connect timeout, so reqwest
+        // reports it as a plain timeout, and calling it "not sent" would be a
+        // guess. The conservative answer is the safe one for an order.
         Err(error) if error.is_connect() || error.is_builder() => return Err(SendError::NotSent(error.to_string())),
         Err(error) => return Err(SendError::NoAnswer(error.to_string()))
     };
@@ -187,8 +190,11 @@ mod tests {
     #[actix_web::test]
     async fn send_separates_never_sent_from_no_answer() {
         // Nothing listens on a port that was just released: refused at connect.
+        // Windows retries a refused SYN and reports it only after about two
+        // seconds, so the timeout must comfortably outlast that, or it runs
+        // out first and the call is (rightly) a NoAnswer.
         let closed = TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).expect("bind");
-        let refused = send(&format!("http://{closed}/"), String::new(), Some(Duration::from_secs(2))).await;
+        let refused = send(&format!("http://{closed}/"), String::new(), Some(Duration::from_secs(10))).await;
         assert!(matches!(refused, Err(SendError::NotSent(_))), "{refused:?}");
 
         // A server that accepts and reads the request but never replies.
