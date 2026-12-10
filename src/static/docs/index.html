@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RustOpus</title>
-    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=18" />
+    <link rel="stylesheet" type="text/css" href="/docs/landing.css?v=19" />
     <link rel="icon" type="image/png" href="/docs/assets/octo.ico"/>
   </head>
 
@@ -51,7 +51,7 @@
         <div class="dive-copy">
           <p class="hero-kicker">OPEN SOURCE &bull; BUILT WITH RUST</p>
           <h1 class="dive-title">THIS API<br>SPEAKS OCTOPUS</h1>
-          <p class="dive-sub">TRANSLATES HUNGARIAN OCTOPUS 8 XML TO ENGLISH &mdash; PRODUCTS, STOCK, PRICES, IMAGES, BARCODES AND INVOICES, AS XML, CSV OR XLSX.</p>
+          <p class="dive-sub">Translates Hungarian Octopus 8 XML to English &mdash; products, stock, prices, images, barcodes and invoices, as XML, CSV or XLSX.</p>
           <div class="cta-row dive-ctas">
             <a class="cta" href="/docs/swagger.html">EXPLORE THE API &rarr;</a>
             <a class="cta cta--ghost" href="/docs/openapi.yaml">OPENAPI.YAML</a>
@@ -178,34 +178,8 @@
         </div>
       </div>
 
-      <p class="demo-note">TAGS ARE TRANSLATED, VALUES ARE KEPT &mdash; EXCEPT <mark>DECIMAL COMMAS</mark> AND <mark>DOTTED DATES</mark>, WHICH BECOME NUMBERS AND ISO DATES.</p>
+      <p class="demo-note">Tags are translated, values are kept &mdash; except <mark>decimal commas</mark> and <mark>dotted dates</mark>, which become numbers and ISO dates.</p>
     </section>
-
-    <main class="features">
-      <section class="feature feature--tentacles">
-        <p class="feature-no">#1 TRANSLATE</p>
-        <h2>HUNGARIAN IN, ENGLISH OUT</h2>
-        <p>FETCHES OCTOPUS 8 ERP SOAP PAYLOADS AND RETURNS THEM AS ENGLISH-TAGGED XML. PASS <code>language=hu</code> TO KEEP THE ORIGINAL HUNGARIAN.</p>
-      </section>
-
-      <section class="feature feature--octopus">
-        <p class="feature-no">#2 CONVERT</p>
-        <h2>XML, CSV OR XLSX</h2>
-        <p>EVERY SUPPORTED ENDPOINT CAN ALSO ANSWER IN SEMICOLON-DELIMITED CSV OR IN XLSX &mdash; JUST ADD <code>data_type={desired_type}</code>.</p>
-      </section>
-
-      <section class="feature feature--sea">
-        <p class="feature-no">#3 AGGREGATE</p>
-        <h2>CALL ONCE, GET EVERYTHING</h2>
-        <p><code>/get-bulk</code> COMPOSES PRODUCTS, PRICES, STOCKS, IMAGES AND BARCODES INTO A SINGLE RESPONSE WITH PER-CALL FALLBACK ERRORS.</p>
-      </section>
-
-      <section class="feature feature--mcp">
-        <p class="feature-no">#4 MCP</p>
-        <h2>ASK YOUR AI <span class="beta-tag">BETA</span></h2>
-        <p><code>/mcp</code> LETS AN AI ASSISTANT SEARCH PRODUCTS, PRICES AND STOCK, READ INVOICES, EXPORT TO XLSX OR CSV AND &mdash; WHEN ENABLED &mdash; PLACE ORDERS. SIGN IN VIA OAUTH WITH YOUR OCTOPUS AUTHCODE.</p>
-      </section>
-    </main>
 
     <!-- the MCP endpoint in its own band: how to connect on the left, what a
          conversation looks like on the right. The conversation is an
@@ -217,28 +191,28 @@
         <div class="mcp-copy">
           <p class="terminal-label">MODEL CONTEXT PROTOCOL <span class="beta-tag">BETA</span></p>
           <h2 class="mcp-title" id="mcp-title">JUST ASK<br>YOUR CATALOG</h2>
-          <p class="mcp-lede">CONNECT AN AI ASSISTANT TO <code>/mcp</code> AND IT CAN SEARCH YOUR PRODUCTS, QUOTE YOUR OWN PRICES, CHECK STOCK, READ YOUR INVOICES, EXPORT ANY OF IT TO A FILE &mdash; AND, WHEN YOUR CONNECTOR ALLOWS IT, PLACE ORDERS.</p>
+          <p class="mcp-lede">Connect an AI assistant to <code>/mcp</code> and it can search your products, quote your own prices, check stock, read your invoices, export any of it to a file &mdash; and, when your connector allows it, place orders.</p>
 
           <ol class="mcp-steps">
             <li>
               <span class="mcp-step-no">01</span>
               <div>
                 <h3>GET A CONNECTOR</h3>
-                <p>ASK YOUR RUSTOPUS OPERATOR FOR A CLIENT ID AND SECRET.</p>
+                <p>Ask your Rustopus operator for a client ID and secret.</p>
               </div>
             </li>
             <li>
               <span class="mcp-step-no">02</span>
               <div>
                 <h3>ADD IT TO CLAUDE</h3>
-                <p>AS A CUSTOM CONNECTOR &mdash; OR IN ANY MCP CLIENT &mdash; WITH THE SERVER URL <code id="mcp-url">https://&lt;domain&gt;/mcp</code></p>
+                <p>As a custom connector &mdash; or in any MCP client &mdash; with the server URL <code id="mcp-url">https://&lt;domain&gt;/mcp</code></p>
               </div>
             </li>
             <li>
               <span class="mcp-step-no">03</span>
               <div>
                 <h3>SIGN IN AND ASK</h3>
-                <p>WITH YOUR OCTOPUS AUTHCODE AND PARTNER ID. NO NEW ACCOUNT, NO PASSWORD.</p>
+                <p>With your Octopus authcode and partner ID. No new account, no password.</p>
               </div>
             </li>
           </ol>
@@ -286,6 +260,33 @@
         </figure>
       </div>
     </section>
+
+    <main class="features">
+      <section class="feature feature--tentacles">
+        <p class="feature-no">#1 TRANSLATE</p>
+        <h2>HUNGARIAN IN, ENGLISH OUT</h2>
+        <p>Fetches Octopus 8 ERP SOAP payloads and returns them as English-tagged XML. Pass <code>language=hu</code> to keep the original Hungarian.</p>
+      </section>
+
+      <section class="feature feature--octopus">
+        <p class="feature-no">#2 CONVERT</p>
+        <h2>XML, CSV OR XLSX</h2>
+        <p>Every supported endpoint can also answer in semicolon-delimited CSV or in XLSX &mdash; just add <code>data_type={desired_type}</code>.</p>
+      </section>
+
+      <section class="feature feature--sea">
+        <p class="feature-no">#3 AGGREGATE</p>
+        <h2>CALL ONCE, GET EVERYTHING</h2>
+        <p><code>/get-bulk</code> composes products, prices, stocks, images and barcodes into a single response, with per-call fallback errors.</p>
+      </section>
+
+      <section class="feature feature--mcp">
+        <p class="feature-no">#4 MCP</p>
+        <h2>ASK YOUR AI <span class="beta-tag">BETA</span></h2>
+        <p><code>/mcp</code> lets an AI assistant search products, prices and stock, read invoices, export to XLSX or CSV and &mdash; when enabled &mdash; place orders. Sign in via OAuth with your Octopus authcode.</p>
+      </section>
+    </main>
+
 <!--
     <section class="endpoints">
       <p class="terminal-label">ENDPOINTS</p>

@@ -362,13 +362,8 @@ body.landing {
 .demo-note {
     max-width: 640px;
     margin: 22px auto 0;
-    font-size: 11px;
-    line-height: 1.9;
-    letter-spacing: .12em;
-}
-
-.demo-note mark {
-    letter-spacing: .08em;
+    font-size: 13.5px;
+    line-height: 1.7;
 }
 
 /* stacked: the arrow turns to point down between the two panels */
@@ -409,8 +404,23 @@ body.landing {
     margin: 0 auto;
     padding: 56px 20px 8px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 40px 48px;
+    /* fixed 4 / 2 / 1 columns: auto-fit left the fourth card alone on a
+       second row at laptop widths */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px;
+}
+
+@media (max-width: 1199px) {
+    .features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 44px 48px;
+    }
+}
+
+@media (max-width: 640px) {
+    .features {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .feature {
@@ -581,11 +591,12 @@ body.landing {
     top: -4px;
 }
 
+/* body copy is set in sentence case at a reading size; the small spaced
+   capitals stay for labels and kickers only */
 .feature p {
     margin: 0;
-    font-size: 11px;
-    line-height: 1.9;
-    letter-spacing: .12em;
+    font-size: 13.5px;
+    line-height: 1.7;
 }
 
 .feature code {
@@ -594,6 +605,8 @@ body.landing {
     border-radius: 2px;
     color: #fff;
     text-transform: none;
+    /* a parameter reads as one token; let the line break before it instead */
+    white-space: nowrap;
 }
 
 /* ------------------------------- mcp ------------------------------ */
@@ -651,9 +664,8 @@ body.landing {
 .mcp-lede,
 .mcp-steps p {
     margin: 0;
-    font-size: 11px;
-    line-height: 1.9;
-    letter-spacing: .12em;
+    font-size: 13.5px;
+    line-height: 1.7;
 }
 
 .mcp-lede {
@@ -1003,10 +1015,9 @@ body.landing {
 
 .dive-sub {
     margin: 0 auto;
-    max-width: 520px;
-    font-size: 11px;
-    line-height: 1.9;
-    letter-spacing: .12em;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.65;
 }
 
 .dive-ctas {
@@ -1187,9 +1198,8 @@ body.landing {
         line-height: .92;
     }
     .dive-sub {
-        font-size: 11px;
-        line-height: 1.8;
-        letter-spacing: .08em;
+        font-size: 14px;
+        line-height: 1.6;
     }
     .dive-ctas {
         flex-direction: column;
