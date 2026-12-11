@@ -565,7 +565,9 @@ paths:
         One more tool, `submit_order`, exists only with `[mcp] orders_enabled = true`.
         It places a real order through the same path as `/post-order`, waits for
         Octopus's answer and reports it line by line. An OAuth connector may use it
-        only when its operator has allowed orders for that connector; a timeout is
+        only when its operator has allowed orders for that connector, and the
+        operator can also withhold orders from a single authcode, whichever way it
+        arrives (reads keep working, and `/post-order` is not affected); a timeout is
         reported as an unknown outcome rather than a failure, and an identical order
         within ten minutes is refused unless the caller confirms it.
       tags:

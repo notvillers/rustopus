@@ -26,6 +26,20 @@
 //! rule set without a line of per-route plumbing. `/admin` is deliberately
 //! exempt — an administrator who blocks their own address must not lock
 //! themselves out of the page that would undo it.
+//!
+//! ## Blocking MCP orders only
+//!
+//! An authcode rule scoped to `orders` leaves every read alone and refuses only
+//! the MCP `submit_order` tool. It is the per-authcode counterpart of an OAuth
+//! connector's "Allow orders" switch, and applies however the code reaches
+//! `/mcp` — header or OAuth sign-in, through any connector. `/post-order` is
+//! deliberately untouched: REST partners' integrations order through it, and
+//! a rule meant to keep an AI assistant from ordering must not stop them.
+//!
+//! The middleware never matches these rules. A tool call is a JSON-RPC message
+//! inside `/mcp`, not a path it can tell apart, so the tool asks
+//! [`refuse_order`] itself. IP rules cannot take this scope: the tool has no
+//! view of the caller's address, so such a rule would match nothing.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -92,7 +106,10 @@ pub enum BlockScope {
     /// The REST fetchers and `/post-order` only.
     Rest,
     /// `/mcp` and the export downloads it hands out.
-    Mcp
+    Mcp,
+    /// The MCP `submit_order` tool only; reads and `/post-order` are untouched.
+    /// Authcode rules only; see the module note.
+    Orders
 }
 
 impl BlockScope {
@@ -100,17 +117,31 @@ impl BlockScope {
         match self {
             BlockScope::All => "all",
             BlockScope::Rest => "rest",
-            BlockScope::Mcp => "mcp"
+            BlockScope::Mcp => "mcp",
+            BlockScope::Orders => "orders"
         }
     }
 
-    fn covers(&self, surface: Surface) -> bool {
+    /// Whether a rule with this scope applies to a request on `surface`;
+    /// `ordering` says whether that request places an order.
+    fn covers(&self, surface: Surface, ordering: bool) -> bool {
         match self {
             BlockScope::All => true,
             BlockScope::Rest => surface == Surface::Rest,
-            BlockScope::Mcp => surface == Surface::Mcp
+            BlockScope::Mcp => surface == Surface::Mcp,
+            BlockScope::Orders => ordering
         }
     }
+}
+
+
+/// Refuses a scope a rule of `kind` cannot enforce. Checked on creation and on
+/// every edit, so a rule cannot be patched into a shape that half-works.
+pub fn check_scope(kind: BlockKind, scope: Option<BlockScope>) -> Result<(), String> {
+    if kind == BlockKind::Ip && scope == Some(BlockScope::Orders) {
+        return Err("an IP rule cannot be limited to orders — block the authcode instead, or use another scope".into())
+    }
+    Ok(())
 }
 
 
@@ -156,6 +187,7 @@ pub struct BlockRule {
 impl BlockRule {
     /// Builds an IP rule, or explains why the value is not an address or range.
     pub fn ip(value: &str, note: Option<String>, scope: Option<BlockScope>) -> Result<Self, String> {
+        check_scope(BlockKind::Ip, scope)?;
         let value = value.trim().to_string();
         if matches!(compile_ip(&value), Matcher::Invalid) {
             return Err(format!("'{}' is not an IP address or CIDR range", value))
@@ -534,7 +566,8 @@ fn commit(rules: Vec<BlockRule>) -> Result<(), String> {
 pub struct BlockMatch {
     pub id: String,
     pub kind: BlockKind,
-    pub label: String
+    pub label: String,
+    pub scope: BlockScope
 }
 
 
@@ -543,13 +576,14 @@ pub struct BlockMatch {
 /// `addresses` holds every address the request can be attributed to — both the
 /// forwarded one and the peer — because a client talking to this server directly
 /// could otherwise send a fabricated `X-Forwarded-For` and walk past its own
-/// block.
-pub fn check(addresses: &[IpAddr], authcode: Option<&str>, surface: Surface) -> Option<BlockMatch> {
+/// block. `ordering` is true only for an MCP `submit_order` call, the one thing
+/// an `orders`-scoped rule looks at.
+pub fn check(addresses: &[IpAddr], authcode: Option<&str>, surface: Surface, ordering: bool) -> Option<BlockMatch> {
     let rules = RULES.read().ok()?;
     let hash = authcode.map(hash_hex);
 
     for entry in rules.iter() {
-        if !entry.rule.is_enabled() || !entry.rule.scope().covers(surface) {
+        if !entry.rule.is_enabled() || !entry.rule.scope().covers(surface, ordering) {
             continue
         }
         let hit = match entry.rule.kind {
@@ -560,7 +594,8 @@ pub fn check(addresses: &[IpAddr], authcode: Option<&str>, surface: Surface) -> 
             return Some(BlockMatch {
                 id: entry.rule.id(),
                 kind: entry.rule.kind,
-                label: entry.rule.label.clone()
+                label: entry.rule.label.clone(),
+                scope: entry.rule.scope()
             })
         }
     }
@@ -659,7 +694,7 @@ pub fn refuse_if_blocked(authcode: &str, address: Option<&str>, surface: Surface
     if ARMED.load(Ordering::Relaxed) == 0 {
         return None
     }
-    let hit = check(&[], Some(authcode), surface)?;
+    let hit = check(&[], Some(authcode), surface, false)?;
     record_hit(&hit.id, address);
     elog_with_ip(address.unwrap_or("unknown IP address"), format!(
         "{}: {} — blocked by {} rule '{}' on an authenticated {} request",
@@ -673,6 +708,26 @@ pub fn refuse_if_blocked(authcode: &str, address: Option<&str>, surface: Surface
         }
     ));
     Some(forbidden())
+}
+
+
+/// The rule, if any, that forbids `authcode` to place orders through the MCP
+/// `submit_order` tool. Asked by the tool before anything is sent. Rules that
+/// would refuse `/mcp` outright are matched too — harmless, since such a caller
+/// never reaches a tool.
+pub fn refuse_order(authcode: &str) -> Option<BlockMatch> {
+    if ARMED.load(Ordering::Relaxed) == 0 {
+        return None
+    }
+    let hit = check(&[], Some(authcode), Surface::Mcp, true)?;
+    record_hit(&hit.id, None);
+    elogger(format!(
+        "MCP tool 'submit_order': refused by {} rule '{}' ({})",
+        hit.kind.as_str(),
+        hit.label,
+        hit.scope.as_str()
+    ));
+    Some(hit)
 }
 
 
@@ -691,7 +746,8 @@ pub async fn guard(
     let authcode = request_authcode(&request);
     let surface = surface_of(request.path());
 
-    if let Some(hit) = check(&addresses, authcode.as_deref(), surface) {
+    // `ordering` is false: orders-scoped rules are the MCP tool's to apply.
+    if let Some(hit) = check(&addresses, authcode.as_deref(), surface, false) {
         record_hit(&hit.id, display.as_deref());
         let address = display.unwrap_or_else(|| "unknown IP address".into());
         elog_with_ip(&address, format!(
@@ -786,12 +842,29 @@ mod tests {
 
     #[test]
     fn scopes_select_the_surface_they_name() {
-        assert!(BlockScope::All.covers(Surface::Rest));
-        assert!(BlockScope::All.covers(Surface::Mcp));
-        assert!(BlockScope::Rest.covers(Surface::Rest));
-        assert!(!BlockScope::Rest.covers(Surface::Mcp));
-        assert!(BlockScope::Mcp.covers(Surface::Mcp));
-        assert!(!BlockScope::Mcp.covers(Surface::Rest));
+        // (scope, surface, ordering, covered)
+        let table = [
+            (BlockScope::All, Surface::Rest, false, true),
+            (BlockScope::All, Surface::Mcp, false, true),
+            (BlockScope::Rest, Surface::Rest, false, true),
+            (BlockScope::Rest, Surface::Mcp, false, false),
+            (BlockScope::Mcp, Surface::Mcp, false, true),
+            (BlockScope::Mcp, Surface::Rest, false, false),
+            // Orders-only leaves every other request alone, `/post-order`
+            // included: the middleware always passes `ordering = false`.
+            (BlockScope::Orders, Surface::Rest, false, false),
+            (BlockScope::Orders, Surface::Mcp, false, false),
+            (BlockScope::Orders, Surface::Mcp, true, true)
+        ];
+        for (scope, surface, ordering, covered) in table {
+            assert_eq!(scope.covers(surface, ordering), covered, "{:?} {:?} ordering={}", scope, surface, ordering);
+        }
+    }
+
+    #[test]
+    fn only_an_authcode_rule_can_be_limited_to_orders() {
+        assert!(BlockRule::authcode("FFD3ABCDEF120E37", None, Some(BlockScope::Orders)).is_ok());
+        assert!(BlockRule::ip("203.0.113.7", None, Some(BlockScope::Orders)).is_err());
     }
 
     #[test]

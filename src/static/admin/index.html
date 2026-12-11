@@ -53,6 +53,9 @@
             <code>X-Forwarded-For</code> address and the connecting socket are checked, so a
             forged header does not walk past a block. An authcode is stored hashed — it is
             never written to disk or shown again, only its <code>FFD3…0E37</code> mask.
+            An authcode applied to <em>MCP orders only</em> keeps searching and invoices
+            working and refuses just the <code>submit_order</code> tool, whichever connector
+            or header the code arrives through — <code>/post-order</code> is not affected.
         </p>
         <form id="block-form">
             <label>Kind
@@ -69,6 +72,7 @@
                     <option value="all">Everything (REST + MCP)</option>
                     <option value="rest">REST endpoints only</option>
                     <option value="mcp">MCP + exports only</option>
+                    <option value="orders" id="block-scope-orders" disabled>MCP orders only (authcode)</option>
                 </select>
             </label>
             <label>Reason <span class="optional">(optional)</span>

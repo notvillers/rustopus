@@ -35,6 +35,7 @@ use serde_json::json;
 use crate::{
     macros::mcp::McpToolArgs,
     service::{
+        blocklist,
         log::{elogger, logger},
         mcp::{
             AUTHCODE_HEADER, McpAuth, PID_HEADER,
@@ -609,6 +610,17 @@ impl RustopusMcp {
             return Ok(CallToolResult::error(vec![Content::text(
                 "This connector is read-only: placing orders has not been enabled for it. Nothing was \
                  sent. Whoever runs the Rustopus server can allow orders for this connector."
+            )]))
+        }
+        // Per authcode, on top of the per-connector switch above: an `orders`
+        // rule in the blocklist keeps one partner's code from ordering through
+        // any connector or header, while its reads keep working.
+        if blocklist::refuse_order(&auth.authcode).is_some() {
+            logger(format!("MCP tool 'submit_order' by {}: refused — orders are blocked for this authcode", auth.masked()));
+            return Ok(CallToolResult::error(vec![Content::text(
+                "Placing orders through this assistant is not enabled for this partner's authcode. Nothing \
+                 was sent. Searching the catalog and reading invoices still work; whoever runs the Rustopus \
+                 server can allow orders for this authcode."
             )]))
         }
         let Some(url) = get_default_url() else {

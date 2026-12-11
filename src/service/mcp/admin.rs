@@ -551,7 +551,8 @@ fn parse_scope(scope: &Option<String>) -> Result<Option<BlockScope>, String> {
         "" | "all" => Ok(Some(BlockScope::All)),
         "rest" => Ok(Some(BlockScope::Rest)),
         "mcp" => Ok(Some(BlockScope::Mcp)),
-        other => Err(format!("unknown scope '{}' — use all, rest or mcp", other))
+        "orders" => Ok(Some(BlockScope::Orders)),
+        other => Err(format!("unknown scope '{}' — use all, rest, mcp or orders", other))
     }
 }
 
@@ -620,7 +621,12 @@ async fn block_patch_handler(
     let body = body.into_inner();
     if body.scope.is_some() {
         match parse_scope(&body.scope) {
-            Ok(scope) => rule.scope = scope,
+            Ok(scope) => {
+                if let Err(error) = blocklist::check_scope(rule.kind, scope) {
+                    return HttpResponse::BadRequest().json(json!({ "error": error }))
+                }
+                rule.scope = scope
+            }
             Err(error) => return HttpResponse::BadRequest().json(json!({ "error": error }))
         }
     }

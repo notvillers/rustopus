@@ -79,7 +79,9 @@ pub struct McpAuth {
     /// who holds the code `/post-order` already accepts; for an OAuth caller it
     /// is the connector's "Allow orders" switch, because there the code was
     /// handed to the connector by someone signing in, not presented by the caller.
-    /// `[mcp] orders_enabled` gates both, separately.
+    /// `[mcp] orders_enabled` gates both, separately, and an `orders`-scoped
+    /// authcode rule in the blocklist (`blocklist::refuse_order`) gates the
+    /// code itself, whichever way it arrived.
     pub can_order: bool
 }
 

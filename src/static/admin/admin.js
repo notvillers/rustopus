@@ -21,6 +21,7 @@
     var blocksBodyEl = document.getElementById('blocks-body');
     var blockFormEl = document.getElementById('block-form');
     var blockKindEl = document.getElementById('block-kind');
+    var blockScopeOrdersEl = document.getElementById('block-scope-orders');
     var blockValueEl = document.getElementById('block-value');
     var clientsBodyEl = document.getElementById('clients-body');
     var sessionsBodyEl = document.getElementById('sessions-body');
@@ -201,7 +202,8 @@
     var SCOPE_LABELS = {
         all: 'REST + MCP',
         rest: 'REST only',
-        mcp: 'MCP + exports'
+        mcp: 'MCP + exports',
+        orders: 'MCP orders only'
     };
 
     function renderBlocks(blocks) {
@@ -457,7 +459,18 @@
 
     /* An authcode is a live credential, so it is typed masked — an IP is not,
      * and hiding it would only make typos harder to spot. */
+    /* Orders-only is an authcode rule: the MCP tool never sees the caller's
+     * address, so the server refuses it for an IP. */
+    function syncOrdersScope() {
+        var isAuthcode = blockKindEl.value === 'authcode';
+        blockScopeOrdersEl.disabled = !isAuthcode;
+        if (!isAuthcode && blockFormEl.elements.scope.value === 'orders') {
+            blockFormEl.elements.scope.value = 'all';
+        }
+    }
+
     blockKindEl.addEventListener('change', function () {
+        syncOrdersScope();
         var isAuthcode = blockKindEl.value === 'authcode';
         blockValueEl.type = isAuthcode ? 'password' : 'text';
         blockValueEl.placeholder = isAuthcode ? 'Full Octopus authcode' : '203.0.113.7';
@@ -483,6 +496,7 @@
                 blockFormEl.reset();
                 blockValueEl.type = 'text';
                 blockValueEl.placeholder = '203.0.113.7';
+                syncOrdersScope();
                 setStatus('Block added. It takes effect on the next request.', 'success');
                 load();
             })
