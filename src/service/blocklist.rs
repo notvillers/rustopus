@@ -549,6 +549,71 @@ pub fn remove(id: &str) -> Result<bool, String> {
 }
 
 
+/// The rule on file for `authcode`, whatever its scope or state. An authcode has
+/// at most one: a rule's id is derived from what it matches, not its scope.
+pub fn authcode_rule(authcode: &str) -> Option<BlockRule> {
+    let probe = BlockRule::authcode(authcode, None, None).ok()?;
+    find(&probe.id())
+}
+
+
+/// Why the per-row order switch could not be flipped.
+#[derive(Debug)]
+pub enum OrdersToggleError {
+    /// The code already has a rule of another scope, which the switch must not
+    /// silently rewrite: turning an `all` block into an `orders` one would let
+    /// the caller back in.
+    Conflict(String),
+    /// The rule set could not be saved.
+    Save(String)
+}
+
+
+/// What flipping the order switch does to the rule set.
+#[derive(Debug)]
+enum OrdersChange {
+    Nothing,
+    Upsert(BlockRule),
+    Remove(String)
+}
+
+
+/// Decides the change for the per-row order switch: `existing` is the code's
+/// rule, if any, and `blocked` the rule to add when there is none.
+fn plan_orders_change(existing: Option<BlockRule>, blocked: BlockRule, allowed: bool) -> Result<OrdersChange, String> {
+    match existing {
+        Some(rule) if rule.scope() != BlockScope::Orders => Err(format!(
+            "this authcode already has a '{}' block rule — change it under Blocked callers",
+            rule.scope().as_str()
+        )),
+        // Allowing drops the rule rather than pausing it: a paused rule would
+        // read as "something is still configured here".
+        Some(rule) if allowed => Ok(OrdersChange::Remove(rule.id())),
+        // Blocking re-enforces a paused rule and keeps its note and history.
+        Some(rule) if rule.is_enabled() => Ok(OrdersChange::Nothing),
+        Some(rule) => Ok(OrdersChange::Upsert(BlockRule { enabled: Some(true), ..rule })),
+        None if allowed => Ok(OrdersChange::Nothing),
+        None => Ok(OrdersChange::Upsert(blocked))
+    }
+}
+
+
+/// The dashboard's per-row order switch: allows or refuses MCP orders for one
+/// authcode by removing or adding its `orders` rule. The code comes from the
+/// precache entry or the sign-in the row stands for, never from the browser.
+pub fn set_orders_allowed(authcode: &str, allowed: bool, note: Option<String>) -> Result<(), OrdersToggleError> {
+    let blocked = BlockRule::authcode(authcode, note, Some(BlockScope::Orders))
+        .map_err(OrdersToggleError::Conflict)?;
+    let change = plan_orders_change(authcode_rule(authcode), blocked, allowed)
+        .map_err(OrdersToggleError::Conflict)?;
+    match change {
+        OrdersChange::Nothing => Ok(()),
+        OrdersChange::Upsert(rule) => upsert(rule).map_err(OrdersToggleError::Save),
+        OrdersChange::Remove(id) => remove(&id).map(|_| ()).map_err(OrdersToggleError::Save)
+    }
+}
+
+
 /// Persists a new rule set and swaps in its compiled form.
 fn commit(rules: Vec<BlockRule>) -> Result<(), String> {
     save(&BlocklistConfig { rules: rules.clone() })?;
@@ -899,6 +964,27 @@ mod tests {
         assert_eq!(parsed.rules.len(), 2);
         assert_eq!(parsed.rules[0].scope(), BlockScope::Rest);
         assert_eq!(parsed.rules[1].kind, BlockKind::Authcode);
+    }
+
+    #[test]
+    fn the_order_switch_never_rewrites_another_scope() {
+        let code = "FFD3ABCDEF120E37";
+        let blocked = || BlockRule::authcode(code, None, Some(BlockScope::Orders)).expect("valid");
+        let mut paused = blocked();
+        paused.enabled = Some(false);
+        let full = BlockRule::authcode(code, None, Some(BlockScope::All)).expect("valid");
+
+        assert!(matches!(plan_orders_change(None, blocked(), true), Ok(OrdersChange::Nothing)));
+        assert!(matches!(plan_orders_change(None, blocked(), false), Ok(OrdersChange::Upsert(_))));
+        assert!(matches!(plan_orders_change(Some(blocked()), blocked(), true), Ok(OrdersChange::Remove(_))));
+        assert!(matches!(plan_orders_change(Some(blocked()), blocked(), false), Ok(OrdersChange::Nothing)));
+        assert!(matches!(
+            plan_orders_change(Some(paused), blocked(), false),
+            Ok(OrdersChange::Upsert(rule)) if rule.is_enabled()
+        ));
+        // A full block stays a full block, whichever way the switch is pushed.
+        assert!(plan_orders_change(Some(full.clone()), blocked(), true).is_err());
+        assert!(plan_orders_change(Some(full), blocked(), false).is_err());
     }
 
     #[test]

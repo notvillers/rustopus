@@ -37,11 +37,12 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::service::{
-    blocklist::{self, BlockRule, BlockScope},
+    blocklist::{self, BlockRule, BlockScope, OrdersToggleError},
     log::{elog_with_ip, log_with_ip},
     ipv4::log_ip,
     mcp::{
         cache::cache,
+        mask_authcode,
         oauth,
         precache::{self, PrecacheEntry},
         secrets_match,
@@ -205,6 +206,20 @@ fn blocks_payload() -> Vec<serde_json::Value> {
 }
 
 
+/// Whether `authcode` may place orders through MCP, as far as the blocklist is
+/// concerned: `allowed`, `blocked` (an `orders` rule — what the row switch
+/// flips) or `access_blocked` (a rule that refuses `/mcp` altogether, which the
+/// switch leaves to the blocklist panel). Connector and server-wide switches
+/// are reported separately.
+fn order_status(authcode: &str) -> &'static str {
+    match blocklist::authcode_rule(authcode).filter(BlockRule::is_enabled).map(|rule| rule.scope()) {
+        Some(BlockScope::Orders) => "blocked",
+        Some(BlockScope::All | BlockScope::Mcp) => "access_blocked",
+        Some(BlockScope::Rest) | None => "allowed"
+    }
+}
+
+
 /// Registered OAuth clients and the sign-ins they hold, or `null` when OAuth is
 /// off — exactly as `cache` and `disk` are `null` on a REST-only instance.
 ///
@@ -241,7 +256,8 @@ fn oauth_payload() -> serde_json::Value {
         "last_used": used.get(&grant.id).map(|at| at.to_rfc3339()),
         // The obvious next click: a partner whose catalog is not kept warm pays
         // a cold build on their first question.
-        "precached": precached.contains(&grant.precache_id())
+        "precached": precached.contains(&grant.precache_id()),
+        "orders": order_status(&grant.authcode)
     })).collect();
 
     json!({
@@ -307,7 +323,8 @@ async fn state_handler(request: HttpRequest, state: web::Data<AdminState>) -> im
             "products": entry_stats.products,
             "hits": entry_stats.hits,
             "misses": entry_stats.misses,
-            "hit_rate": entry_stats.hit_rate()
+            "hit_rate": entry_stats.hit_rate(),
+            "orders": order_status(&entry.authcode)
         })
     }).collect();
 
@@ -318,6 +335,9 @@ async fn state_handler(request: HttpRequest, state: web::Data<AdminState>) -> im
 
     HttpResponse::Ok().json(json!({
         "mcp_enabled": true,
+        // Whether the per-row order switches can have any effect: with
+        // `[mcp] orders_enabled` off the tool does not exist.
+        "orders_enabled": crate::service::config::get_mcp_settings().orders_enabled(),
         "blocks": blocks_payload(),
         "cache": {
             "used_bytes": used,
@@ -877,6 +897,83 @@ async fn oauth_client_delete_handler(
 }
 
 
+/// Body for the per-row order switch.
+#[derive(Debug, Deserialize)]
+pub struct OrdersToggle {
+    pub allowed: bool
+}
+
+
+/// Flips the order switch for the authcode behind a dashboard row. `source`
+/// names the row, for the log line and for the note on a new rule.
+async fn toggle_orders(request: &HttpRequest, authcode: &str, allowed: bool, source: String) -> HttpResponse {
+    let note = format!("MCP orders blocked from the dashboard ({})", source);
+    match blocklist::set_orders_allowed(authcode, allowed, Some(note)) {
+        Ok(()) => {
+            let ip_address = log_ip(request.clone()).await.to_string();
+            log_with_ip(&ip_address, format!(
+                "ADMIN: MCP orders {} for authcode [{}] ({})",
+                if allowed { "allowed" } else { "blocked" },
+                mask_authcode(authcode),
+                source
+            ));
+            HttpResponse::Ok().json(json!({ "allowed": allowed }))
+        }
+        Err(OrdersToggleError::Conflict(error)) => HttpResponse::Conflict().json(json!({ "error": error })),
+        Err(OrdersToggleError::Save(error)) => HttpResponse::InternalServerError().json(json!({ "error": error }))
+    }
+}
+
+
+/// The order switch on a precache row.
+async fn entry_orders_handler(
+    request: HttpRequest,
+    state: web::Data<AdminState>,
+    path: web::Path<String>,
+    body: web::Json<OrdersToggle>
+) -> impl Responder {
+    if let Some(denied) = guard(&request, &state).await {
+        return denied
+    }
+    if let Some(denied) = require_mcp(&state) {
+        return denied
+    }
+
+    let Some(entry) = precache::find(&path.into_inner()) else {
+        return HttpResponse::NotFound().json(json!({ "error": "no such entry" }))
+    };
+    toggle_orders(&request, &entry.authcode, body.allowed, format!("precache entry '{}'", entry.label)).await
+}
+
+
+/// The order switch on a signed-in partner's row. It acts on the authcode, so
+/// it covers every other sign-in and header caller using the same code too.
+async fn session_orders_handler(
+    request: HttpRequest,
+    state: web::Data<AdminState>,
+    path: web::Path<String>,
+    body: web::Json<OrdersToggle>
+) -> impl Responder {
+    if let Some(denied) = guard(&request, &state).await {
+        return denied
+    }
+    if let Some(denied) = require_mcp(&state) {
+        return denied
+    }
+    if let Some(denied) = require_oauth() {
+        return denied
+    }
+
+    let Some(grant) = oauth::store::find_grant(&path.into_inner()) else {
+        return HttpResponse::NotFound().json(json!({ "error": "no such sign-in" }))
+    };
+    let client = oauth::store::find_client(&grant.client_id)
+        .map(|client| client.name)
+        .unwrap_or_else(|| "(deleted client)".into());
+    toggle_orders(&request, &grant.authcode, body.allowed, format!("signed in through '{}' pid={}", client, grant.pid)).await
+}
+
+
 /// Revokes one sign-in. Its access tokens stop working in the same call.
 async fn oauth_session_delete_handler(
     request: HttpRequest,
@@ -954,6 +1051,7 @@ pub fn scope(state: AdminState) -> Scope {
         .route("/api/entries/{id}", web::delete().to(delete_handler))
         .route("/api/entries/{id}/refresh", web::post().to(refresh_handler))
         .route("/api/entries/{id}/evict", web::post().to(evict_handler))
+        .route("/api/entries/{id}/orders", web::post().to(entry_orders_handler))
         // Blocklist. Unlike the routes above these work with MCP disabled — the
         // rules they manage protect the REST endpoints too.
         .route("/api/blocks", web::post().to(block_create_handler))
@@ -966,6 +1064,7 @@ pub fn scope(state: AdminState) -> Scope {
         .route("/api/oauth/clients/{id}", web::patch().to(oauth_client_patch_handler))
         .route("/api/oauth/clients/{id}", web::delete().to(oauth_client_delete_handler))
         .route("/api/oauth/sessions/{id}", web::delete().to(oauth_session_delete_handler))
+        .route("/api/oauth/sessions/{id}/orders", web::post().to(session_orders_handler))
 }
 
 

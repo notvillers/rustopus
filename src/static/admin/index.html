@@ -119,11 +119,12 @@
                     <th>Hit rate</th>
                     <th>On disk</th>
                     <th>Status</th>
+                    <th>Orders</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody id="entries-body">
-                <tr><td colspan="11" class="empty">Loading…</td></tr>
+                <tr><td colspan="12" class="empty">Loading…</td></tr>
                 </tbody>
             </table>
         </div>
@@ -194,6 +195,13 @@
             immediately. A row that is <strong>not precached</strong> pays a full catalog build
             on its first question; add that authcode below to keep it warm.
         </p>
+        <p class="note">
+            <em>Block orders</em> acts on the <strong>authcode</strong>, not on one sign-in:
+            it refuses the <code>submit_order</code> tool for that code through every connector
+            and header, while search and invoices keep working and <code>/post-order</code> is
+            not affected. It is stored as an <em>MCP orders only</em> rule under Blocked callers,
+            and works alongside each connector's own <em>Allow orders</em> switch.
+        </p>
         <div class="table-scroll">
             <table id="sessions">
                 <thead>
@@ -205,11 +213,12 @@
                     <th>Last used</th>
                     <th>Expires</th>
                     <th>Precached</th>
+                    <th>Orders</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody id="sessions-body">
-                <tr><td colspan="8" class="empty">Loading…</td></tr>
+                <tr><td colspan="9" class="empty">Loading…</td></tr>
                 </tbody>
             </table>
         </div>

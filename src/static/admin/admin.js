@@ -125,13 +125,44 @@
             ' (' + diskPercent.toFixed(1) + '%), ' + disk.snapshots_stored + ' snapshot(s) in ' + disk.path;
     }
 
-    function renderEntries(entries) {
+    /* The per-authcode order switch shared by the precache and sign-in rows.
+     * `status` is the server's verdict for the code; a code blocked from /mcp
+     * altogether gets no button, because that rule is the blocklist panel's. */
+    function orderCell(row, status, ordersEnabled) {
+        if (status === 'blocked') {
+            cell(row, 'blocked', 'state-bad');
+        } else if (status === 'access_blocked') {
+            cell(row, 'access blocked', 'state-bad');
+        } else if (ordersEnabled) {
+            cell(row, 'allowed');
+        } else {
+            cell(row, 'allowed (server-wide off)', 'state-idle');
+        }
+    }
+
+    function orderButton(status, url, who) {
+        if (status === 'access_blocked') { return null; }
+        var blocked = status === 'blocked';
+        return actionButton(blocked ? 'Allow orders' : 'Block orders', null, function () {
+            if (blocked && !window.confirm(
+                'Let ' + who + ' place real orders in Octopus through MCP again? ' +
+                'This applies to the authcode, through every connector.')) { return; }
+            request('POST', url, { allowed: blocked })
+                .then(function () {
+                    setStatus((blocked ? 'Orders allowed for ' : 'Orders blocked for ') + who + '.', 'success');
+                    load();
+                })
+                .catch(function (error) { setStatus(error.message, 'error'); });
+        });
+    }
+
+    function renderEntries(entries, ordersEnabled) {
         bodyEl.textContent = '';
 
         if (!entries.length) {
             var empty = document.createElement('tr');
             var td = document.createElement('td');
-            td.colSpan = 11;
+            td.colSpan = 12;
             td.className = 'empty';
             td.textContent = 'No entries configured. Add one below to keep a catalog warm.';
             empty.appendChild(td);
@@ -161,10 +192,16 @@
 
             var state = statusOf(entry);
             cell(row, state.text, state.className);
+            orderCell(row, entry.orders, ordersEnabled);
 
             var actions = document.createElement('td');
             var wrapper = document.createElement('div');
             wrapper.className = 'actions';
+
+            var entryOrders = orderButton(entry.orders,
+                '/admin/api/entries/' + encodeURIComponent(entry.id) + '/orders',
+                '"' + entry.label + '"');
+            if (entryOrders) { wrapper.appendChild(entryOrders); }
 
             wrapper.appendChild(actionButton('Refresh', null, function (event) {
                 event.target.disabled = true;
@@ -354,11 +391,11 @@
         });
     }
 
-    function renderSessions(sessions) {
+    function renderSessions(sessions, ordersEnabled) {
         sessionsBodyEl.textContent = '';
 
         if (!sessions || !sessions.length) {
-            emptyRow(sessionsBodyEl, 8, 'Nobody has signed in yet.');
+            emptyRow(sessionsBodyEl, 9, 'Nobody has signed in yet.');
             return;
         }
 
@@ -375,10 +412,16 @@
             cell(row,
                 session.precached ? 'yes' : 'no',
                 session.precached ? 'state-ok' : 'state-warn');
+            orderCell(row, session.orders, ordersEnabled);
 
             var actions = document.createElement('td');
             var wrapper = document.createElement('div');
             wrapper.className = 'actions';
+
+            var sessionOrders = orderButton(session.orders,
+                '/admin/api/oauth/sessions/' + encodeURIComponent(session.id) + '/orders',
+                session.authcode + ' (pid ' + session.pid + ')');
+            if (sessionOrders) { wrapper.appendChild(sessionOrders); }
 
             wrapper.appendChild(actionButton('Revoke', 'danger', function () {
                 if (!window.confirm('Revoke this sign-in? The connector will ask the partner to sign in again.')) { return; }
@@ -422,11 +465,11 @@
                 renderBlocks(payload.blocks);
                 if (payload.oauth) {
                     renderClients(payload.oauth.clients, !!payload.oauth.orders_enabled);
-                    renderSessions(payload.oauth.sessions);
+                    renderSessions(payload.oauth.sessions, !!payload.oauth.orders_enabled);
                 }
                 if (payload.cache) {
                     renderUsage(payload.cache, payload.disk);
-                    renderEntries(payload.entries || []);
+                    renderEntries(payload.entries || [], !!payload.orders_enabled);
                 }
             })
             .catch(function (error) {
