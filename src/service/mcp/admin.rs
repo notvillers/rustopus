@@ -1009,12 +1009,25 @@ async fn oauth_session_delete_handler(
 
 /// Serves one of the dashboard's own files, behind the same token check as the
 /// API — the page itself is part of the protected surface, not public chrome.
+///
+/// `Cache-Control: no-cache` makes the browser revalidate every load (a cheap
+/// `304` through the `ETag`). Without it a `Last-Modified` alone lets the
+/// browser reuse a cached `admin.js` heuristically after a deploy, and a new
+/// `index.html` then renders with the old script — columns out of step with
+/// their headers.
 async fn asset(request: &HttpRequest, state: &AdminState, name: &str) -> HttpResponse {
     if let Some(denied) = guard(request, state).await {
         return denied
     }
     match NamedFile::open_async(state.static_dir.join(name)).await {
-        Ok(file) => file.into_response(request),
+        Ok(file) => {
+            let mut response = file.into_response(request);
+            response.headers_mut().insert(
+                actix_web::http::header::CACHE_CONTROL,
+                actix_web::http::header::HeaderValue::from_static("no-cache")
+            );
+            response
+        }
         Err(_) => HttpResponse::NotFound().content_type("text/plain").body("Not found")
     }
 }
